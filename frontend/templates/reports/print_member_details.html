@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Print Member | {{ member.full_name }}{% endblock %}
+{% block page_title %}Printable Member Details{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div><h4 class="fw-bold mb-0">Bharat Scouts and Guides, Karnataka</h4><div class="text-muted">Member Detail Sheet</div></div>
+        <button onclick="window.print()" class="btn btn-sm btn-primary no-print">Print</button>
+    </div>
+    <hr>
+    <div class="row mb-3">
+        <div class="col-md-6"><p class="mb-1"><strong>Name:</strong> {{ member.full_name }}</p><p class="mb-1"><strong>Mobile:</strong> {{ member.mobile_number }}</p><p class="mb-1"><strong>Group:</strong> {{ member.group.name|default:'-' }}</p></div>
+        <div class="col-md-6"><p class="mb-1"><strong>School:</strong> {{ member.school.name }}</p><p class="mb-1"><strong>Local Assoc:</strong> {{ member.local_association.name }}</p><p class="mb-1"><strong>District Assoc:</strong> {{ member.district_association.name }}</p></div>
+    </div>
+    <h6>Active Badges</h6><ul>{% for b in badges %}<li>{{ b.badge.name }}</li>{% empty %}<li class="text-muted">None</li>{% endfor %}</ul>
+    <h6>Active Achievements</h6><ul>{% for a in achievements %}<li>{{ a.achievement.name }}</li>{% empty %}<li class="text-muted">None</li>{% endfor %}</ul>
+    <h6>Exam Results</h6><ul>{% for r in results %}<li>{{ r.exam_request.exam.name }}: {{ r.marks_obtained }} ({{ r.get_result_status_display }})</li>{% empty %}<li class="text-muted">None</li>{% endfor %}</ul>
+</div></div>
+{% endblock %}

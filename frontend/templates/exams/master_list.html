@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Exam, Badge & Achievement Masters | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Exam, Badge &amp; Achievement Masters{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header bg-white fw-semibold">Exams</div><div class="card-body">
+        <form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="form_type" value="exam">{{ exam_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add Exam</button></form>
+        <ul class="list-group list-group-flush">{% for e in exams %}<li class="list-group-item px-0 small d-flex justify-content-between align-items-center"><span class="fw-semibold">{{ e.name }}</span><a href="{% url 'exams:exam_questions' e.pk %}" class="btn btn-sm btn-outline-primary py-0 px-2">Questions ({{ e.questions.count }})</a></li>{% endfor %}</ul>
+    </div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header bg-white fw-semibold">Badges</div><div class="card-body">
+        <form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="form_type" value="badge">{{ badge_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add Badge</button></form>
+        <ul class="list-group list-group-flush">{% for b in badges %}<li class="list-group-item px-0 small fw-semibold">{{ b.name }}</li>{% endfor %}</ul>
+    </div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header bg-white fw-semibold">Achievements</div><div class="card-body">
+        <form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="form_type" value="achievement">{{ ach_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add Achievement</button></form>
+        <ul class="list-group list-group-flush">{% for a in achievements %}<li class="list-group-item px-0 small fw-semibold">{{ a.name }}</li>{% endfor %}</ul>
+    </div></div></div>
+</div>
+{% endblock %}

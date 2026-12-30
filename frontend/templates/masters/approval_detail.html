@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | BSG Karnataka ERP{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                <span>Record Details</span>
+                <span class="badge bg-{% if obj.approval_status == 'approved' %}success{% elif obj.approval_status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">{{ obj.get_approval_status_display }}</span>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Name:</strong> {{ obj.name }}</p>
+                <p class="mb-1"><strong>Code:</strong> {{ obj.code|default:'-' }}</p>
+                <p class="mb-1"><strong>Phone:</strong> {{ obj.phone|default:'-' }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ obj.email|default:'-' }}</p>
+                <p class="mb-0"><strong>Address:</strong> {{ obj.address|default:'-' }}</p>
+            </div>
+        </div>
+        {% if can_review %}
+        <div class="card"><div class="card-header bg-white fw-semibold">Review Action</div><div class="card-body">
+            <form method="post">{% csrf_token %}
+                <div class="mb-3"><label class="form-label fw-semibold small">Comments / Rejection Reason</label>{{ form.remarks }}{% if form.remarks.errors %}<div class="text-danger small">{{ form.remarks.errors|join:', ' }}</div>{% endif %}</div>
+                <div class="d-flex gap-2">
+                    <button type="submit" name="action" value="approve" class="btn btn-success" data-confirm="Approve this record?">Approve</button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger" data-confirm="Reject this record?">Reject</button>
+                    <a href="{% url back_url %}" class="btn btn-outline-secondary ms-auto">Back</a>
+                </div>
+            </form>
+        </div></div>
+        {% else %}<a href="{% url back_url %}" class="btn btn-outline-secondary">Back to List</a>{% endif %}
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header bg-white fw-semibold">Approval History</div><ul class="list-group list-group-flush">
+            {% for h in history %}<li class="list-group-item small"><div class="d-flex justify-content-between"><strong>{{ h.stage|title }} - {{ h.get_action_display }}</strong><span class="text-muted">{{ h.reviewed_at|date:'d M Y H:i' }}</span></div><div class="text-muted">By: {{ h.reviewed_by.full_name|default:'System' }}</div>{% if h.remarks %}<div class="mt-1 fst-italic">"{{ h.remarks }}"</div>{% endif %}</li>{% empty %}<li class="list-group-item text-muted small">No approval history recorded.</li>{% endfor %}
+        </ul></div>
+    </div>
+</div>
+{% endblock %}

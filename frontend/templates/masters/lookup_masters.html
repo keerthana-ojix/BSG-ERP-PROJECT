@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Lookup Masters | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Education Types, Designations, Groups &amp; Subjects{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-header bg-white fw-semibold">Education Types</div><div class="card-body"><form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="form_type" value="edu">{{ edu_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add</button></form><ul class="list-group list-group-flush">{% for item in education_types %}<li class="list-group-item px-0 small">{{ item.name }}</li>{% endfor %}</ul></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-header bg-white fw-semibold">Designations</div><div class="card-body"><form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="form_type" value="desig">{{ desig_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add</button></form><ul class="list-group list-group-flush">{% for item in designations %}<li class="list-group-item px-0 small">{{ item.name }}</li>{% endfor %}</ul></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-header bg-white fw-semibold">Groups</div><div class="card-body"><form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="form_type" value="group">{{ group_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add</button></form><ul class="list-group list-group-flush">{% for item in groups %}<li class="list-group-item px-0 small">{{ item.name }}</li>{% endfor %}</ul></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-header bg-white fw-semibold">Subjects</div><div class="card-body"><form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="form_type" value="subject">{{ subject_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add</button></form><ul class="list-group list-group-flush">{% for item in subjects %}<li class="list-group-item px-0 small">{{ item.name }}</li>{% endfor %}</ul></div></div></div>
+</div>
+{% endblock %}

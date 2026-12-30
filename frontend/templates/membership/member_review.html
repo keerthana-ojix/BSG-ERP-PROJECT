@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Review Member | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Member Approval: {{ member.full_name }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-body">
+            <p class="mb-1"><strong>Name:</strong> {{ member.full_name }}</p>
+            <p class="mb-1"><strong>Mobile:</strong> {{ member.mobile_number }}</p>
+            <p class="mb-1"><strong>School:</strong> {{ member.school.name }}</p>
+            <p class="mb-1"><strong>Local Assoc:</strong> {{ member.local_association.name }}</p>
+            <p class="mb-1"><strong>District Assoc:</strong> {{ member.district_association.name }}</p>
+            <p class="mb-0"><strong>Status:</strong> <span class="badge bg-warning text-dark">{{ member.get_approval_status_display }}</span></p>
+        </div></div>
+        {% if can_review %}
+        <div class="card"><div class="card-body">
+            <form method="post">{% csrf_token %}
+                <div class="mb-3"><label class="form-label fw-semibold small">Comments / Rejection Reason</label>{{ form.remarks }}{% if form.remarks.errors %}<div class="text-danger small">{{ form.remarks.errors|join:', ' }}</div>{% endif %}</div>
+                <button type="submit" name="action" value="approve" class="btn btn-success" data-confirm="Approve this member?">Approve</button>
+                <button type="submit" name="action" value="reject" class="btn btn-danger" data-confirm="Reject this member?">Reject</button>
+            </form>
+        </div></div>
+        {% endif %}
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header bg-white fw-semibold">Approval History</div><ul class="list-group list-group-flush">
+            {% for h in history %}<li class="list-group-item small"><strong>{{ h.stage|title }} - {{ h.get_action_display }}</strong> ({{ h.reviewed_at|date:'d M Y H:i' }})<br>{{ h.remarks }}</li>{% empty %}<li class="list-group-item text-muted small">No history.</li>{% endfor %}
+        </ul></div>
+    </div>
+</div>
+{% endblock %}

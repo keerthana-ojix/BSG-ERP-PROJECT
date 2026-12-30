@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sign In | BSG Karnataka ERP{% endblock %}
+{% block content %}
+<div class="login-bg-image" style="background-image: url('{% static 'img/bsg_login_bg.jpg' %}');"></div>
+<div class="login-bg-overlay"></div>
+
+<div class="container login-page-wrapper">
+    <div class="row w-100 align-items-center justify-content-between g-4">
+        <div class="col-lg-6 text-white login-hero-copy d-none d-lg-block pe-lg-5">
+            <span class="badge bg-warning text-dark fw-semibold px-3 py-2 mb-3">
+                <i class="bi bi-award-fill me-1"></i> Bharat Scouts &amp; Guides &ndash; Karnataka
+            </span>
+            <h1 class="display-5 fw-bold mb-3" style="text-shadow: 0 2px 12px rgba(0,0,0,0.4);">
+                Empowering Youth Through Service &amp; Leadership
+            </h1>
+            <p class="lead text-white-50 mb-4">
+                Unified statewide ERP connecting State Headquarters, District Associations, Local Associations, Schools, and Scouts &amp; Guides across all 31 districts of Karnataka.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="service-pill"><i class="bi bi-tree-fill text-warning"></i> Community Service</span>
+                <span class="service-pill"><i class="bi bi-compass-fill text-warning"></i> Online Exams &amp; Badges</span>
+                <span class="service-pill"><i class="bi bi-patch-check-fill text-warning"></i> Digital Progress Cards</span>
+            </div>
+        </div>
+
+        <div class="col-md-8 col-lg-5 col-xl-4 mx-auto me-lg-0">
+            <div class="card login-glass-card border-0">
+                <div class="login-card-header p-4 text-center">
+                    <div class="fs-1 text-warning mb-1"><i class="bi bi-shield-check"></i></div>
+                    <h4 class="fw-bold mb-1">BSG Karnataka ERP</h4>
+                    <div class="small text-white-50">Statewide Management Portal</div>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted small text-center mb-3">Sign in with your registered mobile number</p>
+                    <form method="post" autocomplete="off" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2 small">{{ form.non_field_errors|join:', ' }}</div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Mobile Number</label>
+                            {{ form.mobile_number }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Password</label>
+                            {{ form.password }}
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-semibold py-2 shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        </button>
+                    </form>
+                    <hr class="my-4">
+                    <div class="text-center">
+                        <p class="small text-muted mb-2">New Scout / Guide student?</p>
+                        <a href="{% url 'membership:public_register' %}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-person-plus me-1"></i> Public Member Registration
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

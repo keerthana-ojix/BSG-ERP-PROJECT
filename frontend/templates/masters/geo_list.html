@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Geography Masters | BSG Karnataka ERP{% endblock %}
+{% block page_title %}States, Districts &amp; Cities{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-header bg-white fw-semibold">Add State</div><div class="card-body">
+            <form method="post">{% csrf_token %}<input type="hidden" name="form_type" value="state">{{ state_form.as_p }}<button type="submit" class="btn btn-sm btn-success">Save State</button></form>
+        </div></div>
+        <div class="card"><div class="card-header bg-white fw-semibold">States ({{ states|length }})</div><ul class="list-group list-group-flush">{% for s in states %}<li class="list-group-item d-flex justify-content-between">{{ s.name }} <span class="badge bg-light text-dark">{{ s.code }}</span></li>{% empty %}<li class="list-group-item text-muted small">No states added.</li>{% endfor %}</ul></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-header bg-white fw-semibold">Add District</div><div class="card-body">
+            <form method="post">{% csrf_token %}<input type="hidden" name="form_type" value="district">{{ district_form.as_p }}<button type="submit" class="btn btn-sm btn-success">Save District</button></form>
+        </div></div>
+        <div class="card"><div class="card-header bg-white fw-semibold">Districts ({{ districts|length }})</div><ul class="list-group list-group-flush">{% for d in districts %}<li class="list-group-item d-flex justify-content-between align-items-center"><span>{{ d.name }} <span class="small text-muted">({{ d.state.name }})</span></span><form method="post" action="{% url 'masters:district_delete' d.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" data-confirm="Delete district {{ d.name }}?"><i class="bi bi-trash"></i></button></form></li>{% empty %}<li class="list-group-item text-muted small">No districts added.</li>{% endfor %}</ul></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-header bg-white fw-semibold">Add City</div><div class="card-body">
+            <form method="post">{% csrf_token %}<input type="hidden" name="form_type" value="city">{{ city_form.as_p }}<button type="submit" class="btn btn-sm btn-success">Save City</button></form>
+        </div></div>
+        <div class="card"><div class="card-header bg-white fw-semibold">Cities ({{ cities|length }})</div><ul class="list-group list-group-flush">{% for c in cities %}<li class="list-group-item d-flex justify-content-between">{{ c.name }} <span class="small text-muted">{{ c.district.name }}</span></li>{% empty %}<li class="list-group-item text-muted small">No cities added.</li>{% endfor %}</ul></div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Committees & Announcements | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Committees &amp; Scrolling Announcements{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-6">
+        {% if user.is_state_admin %}
+        <div class="card mb-3"><div class="card-header bg-white fw-semibold">Add Committee</div><div class="card-body">
+            <form method="post">{% csrf_token %}<input type="hidden" name="form_type" value="comm">{{ comm_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Save Committee</button></form>
+        </div></div>
+        {% endif %}
+        <div class="card"><div class="card-header bg-white fw-semibold">Committees</div><ul class="list-group list-group-flush">
+            {% for c in committees %}<li class="list-group-item"><strong>{{ c.name }}</strong><div class="small text-muted">{{ c.purpose }}</div><div class="small">{{ c.members_info }}</div></li>{% empty %}<li class="list-group-item text-muted small">No committees added.</li>{% endfor %}
+        </ul></div>
+    </div>
+    <div class="col-lg-6">
+        {% if user.is_state_admin %}
+        <div class="card mb-3"><div class="card-header bg-white fw-semibold">Add Scrolling Announcement</div><div class="card-body">
+            <form method="post">{% csrf_token %}<input type="hidden" name="form_type" value="ann">{{ ann_form.as_p }}<button class="btn btn-sm btn-primary" type="submit">Publish Announcement</button></form>
+        </div></div>
+        {% endif %}
+        <div class="card"><div class="card-header bg-white fw-semibold">Scrolling Announcements</div><ul class="list-group list-group-flush">
+            {% for a in announcements %}<li class="list-group-item d-flex justify-content-between"><span>{{ a.text }}</span><span class="badge bg-{% if a.is_active %}success{% else %}secondary{% endif %}">{% if a.is_active %}Active{% else %}Hidden{% endif %}</span></li>{% empty %}<li class="list-group-item text-muted small">No announcements.</li>{% endfor %}
+        </ul></div>
+    </div>
+</div>
+{% endblock %}

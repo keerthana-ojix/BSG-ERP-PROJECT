@@ -1,0 +1,9 @@
+[tool.pyrefly]
+search-path = ["backend"]
+site-package-path = ["backend/.venv/Lib/site-packages"]
+
+[tool.pyrefly.errors]
+missing-attribute = false
+untyped-import = false
+bad-override = false
+unsupported-operation = false

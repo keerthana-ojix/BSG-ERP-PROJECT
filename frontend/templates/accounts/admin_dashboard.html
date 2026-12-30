@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Administrative Dashboard ({{ user.get_role_display }}){% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    {% if total_districts is not None %}
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Total Districts</div><div class="fs-3 fw-bold text-success">{{ total_districts }}</div></div></div>
+    {% endif %}
+    {% if total_district_assocs is not None %}
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">District Associations</div><div class="fs-3 fw-bold text-primary">{{ total_district_assocs }}</div></div></div>
+    {% endif %}
+    {% if total_local_assocs is not None %}
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Local Associations</div><div class="fs-3 fw-bold text-info">{{ total_local_assocs }}</div></div></div>
+    {% endif %}
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Active Schools / Colleges</div><div class="fs-3 fw-bold text-dark">{{ total_schools }}</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Active Members</div><div class="fs-3 fw-bold text-success">{{ total_members }}</div></div></div>
+    {% if user.role == 'school' or user.is_state_admin %}
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Public Registrations</div><div class="fs-3 fw-bold text-warning">{{ pending_public_regs }}</div></div></div>
+    {% endif %}
+    {% if user.role != 'school' %}
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Member Approvals</div><div class="fs-3 fw-bold text-danger">{{ pending_members }}</div></div></div>
+    {% endif %}
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Exam Requests</div><div class="fs-3 fw-bold text-secondary">{{ pending_exams }}</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Badge Approvals</div><div class="fs-3 fw-bold text-secondary">{{ pending_badges }}</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Recent Events</span><a href="{% url 'events:event_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for ev in upcoming_events %}
+                    <li class="list-group-item d-flex justify-content-between"><span>{{ ev.title }}</span><span class="badge bg-light text-dark border">{{ ev.event_date }}</span></li>
+                {% empty %}<li class="list-group-item text-muted small">No events recorded yet.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Latest Circulars</span><a href="{% url 'communication:circular_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for c in recent_circulars %}
+                    <li class="list-group-item d-flex justify-content-between"><span>{{ c.title }}</span><span class="small text-muted">{{ c.created_at|date:'d M Y' }}</span></li>
+                {% empty %}<li class="list-group-item text-muted small">No circulars published yet.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

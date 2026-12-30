@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --bsg-primary: #1b4332;
+    --bsg-primary-dark: #0d261b;
+    --bsg-primary-light: #2d6a4f;
+    --bsg-accent: #d97706;
+    --bsg-bg: #f1f5f9;
+    --bsg-sidebar-width: 265px;
+}
+
+body {
+    background-color: var(--bsg-bg);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+.erp-wrapper { display: flex; min-height: 100vh; }
+
+.erp-sidebar {
+    width: var(--bsg-sidebar-width);
+    background: linear-gradient(180deg, var(--bsg-primary-dark) 0%, var(--bsg-primary) 100%);
+    color: #fff;
+    flex-shrink: 0;
+    transition: margin-left 0.25s ease;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+}
+
+.erp-sidebar .brand-box {
+    padding: 1.25rem 1.1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.erp-sidebar .nav-section {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 1rem 1.1rem 0.35rem;
+}
+
+.erp-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    padding: 0.55rem 1rem;
+    border-radius: 0.5rem;
+    margin: 0.12rem 0.65rem;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.erp-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.erp-sidebar .nav-link.active {
+    background: linear-gradient(90deg, rgba(217, 119, 6, 0.9) 0%, rgba(217, 119, 6, 0.65) 100%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.erp-main { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.erp-topbar {
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.8rem 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.announcement-bar {
+    background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+    color: #78350f;
+    border-bottom: 1px solid #fcd34d;
+    font-size: 0.85rem;
+    padding: 0.4rem 1rem;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.card {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.card-header {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 0.85rem 1.15rem;
+}
+
+.kpi-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    background: #fff;
+}
+
+.kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+}
+
+.table thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    font-weight: 600;
+    border-bottom-width: 1px;
+}
+
+.btn { border-radius: 0.5rem; font-weight: 500; }
+.form-control, .form-select { border-radius: 0.5rem; border-color: #cbd5e1; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--bsg-primary-light);
+    box-shadow: 0 0 0 0.2rem rgba(27, 67, 50, 0.15);
+}
+
+.login-page-wrapper {
+    position: relative;
+    z-index: 2;
+    min-height: calc(100vh - 42px);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+.login-bg-image {
+    position: fixed;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+    animation: kenBurns 24s ease-in-out infinite alternate;
+}
+
+.login-bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(13, 38, 27, 0.84) 0%, rgba(27, 67, 50, 0.62) 55%, rgba(13, 38, 27, 0.8) 100%);
+    z-index: 1;
+}
+
+.login-card-header {
+    background: linear-gradient(135deg, #0d261b 0%, #2d6a4f 100%);
+    color: #fff;
+}
+
+.login-glass-card {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 1rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    animation: fadeSlideUp 0.7s ease-out both;
+}
+
+.login-hero-copy {
+    animation: fadeSlideUp 0.6s ease-out both;
+}
+
+.service-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.service-pill:nth-child(2) { animation-delay: 0.6s; }
+.service-pill:nth-child(3) { animation-delay: 1.2s; }
+
+@keyframes kenBurns {
+    0% { transform: scale(1) translate(0, 0); }
+    100% { transform: scale(1.08) translate(-1%, -1%); }
+}
+
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.progress-banner {
+    background: linear-gradient(135deg, var(--bsg-primary-dark) 0%, var(--bsg-primary-light) 100%);
+    color: #fff;
+    border-radius: 0.75rem;
+}
+
+@media (max-width: 991.98px) {
+    .erp-sidebar { position: fixed; z-index: 1040; height: 100vh; margin-left: calc(-1 * var(--bsg-sidebar-width)); }
+    .erp-sidebar.show { margin-left: 0; }
+}
+
+@media print {
+    .erp-sidebar, .erp-topbar, .announcement-bar, .no-print { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+}

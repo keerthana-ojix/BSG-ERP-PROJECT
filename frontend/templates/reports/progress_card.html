@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Progress Card | {{ member.full_name }}{% endblock %}
+{% block page_title %}Interactive Member Progress Card{% endblock %}
+{% block content %}
+<div class="progress-banner p-4 mb-4 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-warning text-dark mb-2">Bharat Scouts &amp; Guides &ndash; Karnataka</span>
+            <h3 class="fw-bold mb-1">{{ member.full_name }}</h3>
+            <div class="small text-white-50">
+                <i class="bi bi-bank me-1"></i> {{ member.school.name }} &nbsp;&bull;&nbsp;
+                {{ member.local_association.name }} &nbsp;&bull;&nbsp;
+                {{ member.district_association.name }}
+            </div>
+            <div class="mt-2 d-flex flex-wrap gap-2">
+                <span class="badge bg-light text-dark">Mobile: {{ member.mobile_number }}</span>
+                <span class="badge bg-light text-dark">Group: {{ member.group.name|default:'Scouts/Guides' }}</span>
+                <span class="badge bg-success border border-light">{{ member.get_approval_status_display }}</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2 no-print">
+            <button onclick="window.print()" class="btn btn-light btn-sm fw-semibold">
+                <i class="bi bi-printer me-1"></i> Print
+            </button>
+            <a href="{% url 'reports:member_progress_card_pdf' member.pk %}" class="btn btn-warning btn-sm fw-semibold text-dark">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Download Official PDF
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card p-3">
+            <div class="small text-muted">Exams Passed</div>
+            <div class="fs-3 fw-bold text-success">{{ passed_count }} / {{ results|length }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card p-3">
+            <div class="small text-muted">Active Badges</div>
+            <div class="fs-3 fw-bold text-warning">{{ badges|length }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card p-3">
+            <div class="small text-muted">Active Achievements</div>
+            <div class="fs-3 fw-bold text-primary">{{ achievements|length }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card p-3">
+            <div class="small text-muted">Events &amp; Certificates</div>
+            <div class="fs-3 fw-bold text-dark">{{ att_count }} / {{ cert_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-journal-check me-2 text-success"></i>Exam Performance</span>
+        <span class="small text-muted">Average Score: <strong>{{ avg_pct }}%</strong></span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Exam</th><th>Subject</th><th>Score</th><th style="min-width:180px;">Progress</th><th>Grade</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for item in result_rows %}
+                <tr>
+                    <td class="fw-semibold">{{ item.result.exam_request.exam.name }}</td>
+                    <td class="small text-muted">{{ item.result.exam_request.exam.subject.name|default:'-' }}</td>
+                    <td><strong>{{ item.result.marks_obtained }}</strong> / {{ item.result.exam_request.exam.max_marks }}</td>
+                    <td>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar js-progress-bar bg-{% if item.result.result_status == 'pass' %}success{% else %}danger{% endif %}"
+                                 data-width="{{ item.pct }}"></div>
+                        </div>
+                        <div class="small text-muted">{{ item.pct }}%</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ item.result.grade|default:'-' }}</span></td>
+                    <td>
+                        <span class="badge bg-{% if item.result.result_status == 'pass' %}success{% else %}danger{% endif %}">
+                            {{ item.result.get_result_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No exam results recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-patch-check me-2 text-warning"></i>Active Badges</div>
+            <div class="card-body">
+                {% for b in badges %}
+                    <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2 bg-light">
+                        <span class="fw-semibold">{{ b.badge.name }}</span>
+                        <span class="badge bg-warning text-dark">Earned</span>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small mb-0">No active badges yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-trophy me-2 text-success"></i>Active Achievements</div>
+            <div class="card-body">
+                {% for a in achievements %}
+                    <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2 bg-light">
+                        <span class="fw-semibold">{{ a.achievement.name }}</span>
+                        <span class="badge bg-success">Active</span>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small mb-0">No active achievements yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

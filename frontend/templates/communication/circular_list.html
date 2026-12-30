@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Circulars | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Circulars &amp; Categories{% endblock %}
+{% block content %}
+<div class="row g-3">
+    {% if user.is_state_admin %}
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-header bg-white fw-semibold">Add Category</div><div class="card-body">
+            <form method="post">{% csrf_token %}<input type="hidden" name="form_type" value="cat">{{ cat_form.as_p }}<button class="btn btn-sm btn-success" type="submit">Add Category</button></form>
+        </div></div>
+        <div class="card"><div class="card-header bg-white fw-semibold">Publish Circular</div><div class="card-body">
+            <form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="form_type" value="circular">{{ circ_form.as_p }}<button class="btn btn-sm btn-primary" type="submit">Publish</button></form>
+        </div></div>
+    </div>
+    {% endif %}
+    <div class="{% if user.is_state_admin %}col-lg-8{% else %}col-12{% endif %}">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Circulars</span>
+                <form method="get" class="d-flex gap-2">
+                    <select name="category" class="form-select form-select-sm" style="width:auto;"><option value="">All Categories</option>{% for c in categories %}<option value="{{ c.pk }}" {% if selected_cat == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
+                </form>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for circ in circulars %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between"><h6 class="mb-1 fw-bold">{{ circ.title }}</h6><span class="badge bg-light text-dark border">{{ circ.category.name }}</span></div>
+                    <p class="small text-muted mb-1">{{ circ.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">{{ circ.created_at|date:'d M Y' }}</span>
+                        {% if circ.attachment %}<a href="{{ circ.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Attachment</a>{% endif %}
+                    </div>
+                </div>
+                {% empty %}<div class="list-group-item text-muted small">No circulars published.</div>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

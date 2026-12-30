@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Gallery | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Photo Gallery{% endblock %}
+{% block content %}
+<div class="row g-3">
+    {% if user.is_state_admin %}
+    <div class="col-lg-4"><div class="card"><div class="card-header bg-white fw-semibold">Add Gallery Item</div><div class="card-body">
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-sm btn-success" type="submit">Upload</button></form>
+    </div></div></div>
+    {% endif %}
+    <div class="{% if user.is_state_admin %}col-lg-8{% else %}col-12{% endif %}">
+        <div class="row g-3">
+            {% for item in items %}
+            <div class="col-md-6"><div class="card h-100">
+                <img src="{{ item.image.url }}" class="card-img-top object-fit-cover" style="height:200px;" alt="{{ item.title }}">
+                <div class="card-body"><h6 class="fw-bold mb-1">{{ item.title }}</h6><p class="small text-muted mb-0">{{ item.caption }}</p></div>
+            </div></div>
+            {% empty %}<div class="col-12"><div class="alert alert-light">No gallery items available.</div></div>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

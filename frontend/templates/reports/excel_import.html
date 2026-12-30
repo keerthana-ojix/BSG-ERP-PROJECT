@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Excel Import | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Excel Bulk Import{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn btn-success">Upload &amp; Import</button> <a href="{% url 'reports:report_hub' %}" class="btn btn-outline-secondary">Back</a></form>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Expected Columns (Row 1 Header, Data from Row 2)</div><div class="card-body small">
+        <ul>
+            <li><strong>Schools:</strong> Name | Local Assoc ID | District Assoc ID | Phone</li>
+            <li><strong>Unit Leaders:</strong> School ID | Designation ID | Full Name | Mobile</li>
+            <li><strong>Members:</strong> School ID | Full Name | Mobile | Group ID</li>
+            <li><strong>Exam Results:</strong> Exam Request ID | Marks | Grade | Status (pass/fail)</li>
+        </ul>
+        {% if summary %}
+            <div class="alert alert-info mb-0">Imported: <strong>{{ summary.created_count }}</strong>
+            {% if summary.errors %}<ul class="mt-2 mb-0">{% for e in summary.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</div>
+        {% endif %}
+    </div></div></div>
+</div>
+{% endblock %}

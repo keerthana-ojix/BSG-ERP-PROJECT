@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | BSG Karnataka ERP{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 760px;"><div class="card-body">
+    <form method="post" {% if is_multipart %}enctype="multipart/form-data"{% endif %} novalidate>{% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+            {% if field.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ field }} <label class="form-check-label">{{ field.label }}</label></div>
+            {% else %}<label class="form-label fw-semibold small">{{ field.label }}</label>{{ field }}{% endif %}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors|join:', ' }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="d-flex gap-2"><button type="submit" class="btn btn-success">Submit</button><a href="{% url back_url %}" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+    <datalist id="karnataka-schools-list">
+        <option value="Govt High School Malleswaram">
+        <option value="National Public School Indiranagar">
+        <option value="St Josephs Boys High School">
+        <option value="Kendriya Vidyalaya Hebbal">
+        <option value="Maharaja PU College Mysuru">
+        <option value="St Philomenas High School Mysuru">
+        <option value="Govt Girls High School Mysuru">
+        <option value="St Aloysius High School Mangaluru">
+        <option value="Canara High School Urwa">
+        <option value="Basel Mission High School Dharwad">
+        <option value="KLE Society High School Hubballi">
+        <option value="St Pauls High School Belagavi">
+        <option value="Govt High School Belagavi">
+        <option value="Siddaganga High School Tumakuru">
+        <option value="National High School Shivamogga">
+        <option value="Bapuji High School Davanagere">
+        <option value="Sharanabasaveshwara Public School Kalaburagi">
+        <option value="MGM PU College Udupi">
+        <option value="Malnad High School Hassan">
+        <option value="PES Public School Mandya">
+    </datalist>
+</div></div>
+{% if district_codes_json %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const districtSelect = document.getElementById('id_district');
+    const codeInput = document.getElementById('id_code');
+    const districtCodes = {{ district_codes_json|safe }};
+    if (districtSelect && codeInput) {
+        districtSelect.addEventListener('change', function () {
+            codeInput.value = districtCodes[districtSelect.value] || '';
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

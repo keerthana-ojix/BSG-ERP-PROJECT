@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ ticket.ticket_number }} | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Ticket {{ ticket.ticket_number }}: {{ ticket.subject }}{% endblock %}
+{% block content %}
+<div class="card mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span><strong>Status:</strong> <span class="badge bg-info text-dark">{{ ticket.get_status_display }}</span></span>
+        {% if ticket.status != 'closed' %}
+        <form method="post" action="{% url 'communication:ticket_close' ticket.pk %}">{% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Close this ticket?">Close Ticket</button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <p class="mb-2">{{ ticket.description }}</p>
+        {% if ticket.attachment %}<a href="{{ ticket.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Attachment</a>{% endif %}
+        <div class="small text-muted mt-2">Opened by {{ ticket.created_by.full_name }} on {{ ticket.created_at|date:'d M Y H:i' }}</div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-white fw-semibold">Replies ({{ replies|length }})</div>
+    <ul class="list-group list-group-flush">
+        {% for r in replies %}
+        <li class="list-group-item">
+            <div class="d-flex justify-content-between small mb-1"><strong>{{ r.sender.full_name }} ({{ r.sender.get_role_display }})</strong><span class="text-muted">{{ r.created_at|date:'d M Y H:i' }}</span></div>
+            <div>{{ r.message }}</div>
+            {% if r.attachment %}<a href="{{ r.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1">Attachment</a>{% endif %}
+        </li>
+        {% empty %}<li class="list-group-item text-muted small">No replies yet.</li>{% endfor %}
+    </ul>
+</div>
+
+{% if ticket.status != 'closed' %}
+<div class="card"><div class="card-body">
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ reply_form.as_p }}<button type="submit" class="btn btn-success btn-sm">Send Reply</button></form>
+</div></div>
+{% endif %}
+{% endblock %}

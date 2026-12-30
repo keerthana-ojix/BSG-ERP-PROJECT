@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ member.full_name }} | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Member Profile: {{ member.full_name }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <div class="d-flex justify-content-between mb-3">
+                <div><h5 class="fw-bold mb-0">{{ member.full_name }}</h5><div class="small text-muted">{{ member.school.name }}</div></div>
+                <span class="badge bg-{% if member.is_active %}success{% else %}warning text-dark{% endif %} align-self-start">{{ member.get_approval_status_display }}</span>
+            </div>
+            <p class="mb-1"><strong>Mobile:</strong> {{ member.mobile_number }}</p>
+            <p class="mb-1"><strong>Group:</strong> {{ member.group.name|default:'-' }}</p>
+            <p class="mb-1"><strong>Local Association:</strong> {{ member.local_association.name }}</p>
+            <p class="mb-1"><strong>District Association:</strong> {{ member.district_association.name }}</p>
+            <p class="mb-1"><strong>Guardian:</strong> {{ member.guardian_name|default:'-' }}</p>
+            <p class="mb-3"><strong>Address:</strong> {{ member.address|default:'-' }}</p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if user.role == 'school' or user.is_state_admin %}<a href="{% url 'membership:member_edit' member.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>{% endif %}
+                <a href="{% url 'reports:print_member_details' member.pk %}" class="btn btn-sm btn-outline-secondary" target="_blank">Print View</a>
+                <a href="{% url 'reports:member_progress_card_pdf' member.pk %}" class="btn btn-sm btn-outline-danger">Progress Card PDF</a>
+                {% if member.id_document %}<a href="{{ member.id_document.url }}" target="_blank" class="btn btn-sm btn-outline-info">ID Document</a>{% endif %}
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header bg-white fw-semibold">Approval History</div><ul class="list-group list-group-flush">
+            {% for h in history %}<li class="list-group-item small"><strong>{{ h.stage|title }} - {{ h.get_action_display }}</strong> ({{ h.reviewed_at|date:'d M Y H:i' }})<br><span class="text-muted">By: {{ h.reviewed_by.full_name|default:'System' }}</span>{% if h.remarks %}<div class="fst-italic">"{{ h.remarks }}"</div>{% endif %}</li>{% empty %}<li class="list-group-item text-muted small">No history.</li>{% endfor %}
+        </ul></div>
+    </div>
+</div>
+{% endblock %}

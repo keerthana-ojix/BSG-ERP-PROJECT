@@ -1,8 +1,9 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.shortcuts import redirect
-from django.urls import include, path
+from django.urls import include, path, re_path
+
+from apps.core.storage import serve_media
 
 urlpatterns = [
     path('django-admin/', admin.site.urls),
@@ -14,7 +15,5 @@ urlpatterns = [
     path('events/', include('apps.events.urls')),
     path('communication/', include('apps.communication.urls')),
     path('reports/', include('apps.reports.urls')),
+    re_path(r'^media/(?P<path>.*)$', serve_media, name='serve_media'),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

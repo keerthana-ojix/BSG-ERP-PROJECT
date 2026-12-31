@@ -4,6 +4,7 @@ import openpyxl
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -77,8 +78,19 @@ def report_hub(request):
         leaders_qs = leaders_qs.filter(school_id=school_id)
         results_qs = results_qs.filter(exam_request__member__school_id=school_id)
     if student_id:
-        members_qs = members_qs.filter(pk=student_id) if student_id.isdigit() else members_qs.filter(member_code__iexact=student_id)
-        results_qs = results_qs.filter(exam_request__member_id=student_id) if student_id.isdigit() else results_qs.filter(exam_request__member__member_code__iexact=student_id)
+        is_oid = len(student_id) == 24 and all(c in '0123456789abcdefABCDEF' for c in student_id)
+        if is_oid:
+            members_qs = members_qs.filter(pk=student_id)
+            results_qs = results_qs.filter(exam_request__member_id=student_id)
+        else:
+            members_qs = members_qs.filter(
+                Q(member_code__iexact=student_id) | Q(mobile_number__icontains=student_id) | Q(full_name__icontains=student_id)
+            )
+            results_qs = results_qs.filter(
+                Q(exam_request__member__member_code__iexact=student_id)
+                | Q(exam_request__member__mobile_number__icontains=student_id)
+                | Q(exam_request__member__full_name__icontains=student_id)
+            )
 
     return render(request, 'reports/report_hub.html', {
         'report_type': report_type,

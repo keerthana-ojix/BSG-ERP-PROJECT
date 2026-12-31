@@ -55,8 +55,18 @@ class UserCreateForm(forms.ModelForm):
             'full_name': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'role': forms.Select(attrs={'class': 'form-select'}),
-            'district_association': forms.Select(attrs={'class': 'form-select'}),
-            'local_association': forms.Select(attrs={'class': 'form-select'}),
+            'district_association': forms.Select(attrs={
+                'class': 'form-select',
+                'data-cascade-url': '/masters/ajax/local-associations/',
+                'data-cascade-target': '#id_local_association',
+                'data-cascade-param': 'district_association_id',
+            }),
+            'local_association': forms.Select(attrs={
+                'class': 'form-select',
+                'data-cascade-url': '/masters/ajax/schools/',
+                'data-cascade-target': '#id_school',
+                'data-cascade-param': 'local_association_id',
+            }),
             'school': forms.Select(attrs={'class': 'form-select'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
@@ -98,8 +108,18 @@ class UserUpdateForm(forms.ModelForm):
             'full_name': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'role': forms.Select(attrs={'class': 'form-select'}),
-            'district_association': forms.Select(attrs={'class': 'form-select'}),
-            'local_association': forms.Select(attrs={'class': 'form-select'}),
+            'district_association': forms.Select(attrs={
+                'class': 'form-select',
+                'data-cascade-url': '/masters/ajax/local-associations/',
+                'data-cascade-target': '#id_local_association',
+                'data-cascade-param': 'district_association_id',
+            }),
+            'local_association': forms.Select(attrs={
+                'class': 'form-select',
+                'data-cascade-url': '/masters/ajax/schools/',
+                'data-cascade-target': '#id_school',
+                'data-cascade-param': 'local_association_id',
+            }),
             'school': forms.Select(attrs={'class': 'form-select'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }

@@ -24,17 +24,32 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Highlight active sidebar link, expand its collapsible group, and preserve scroll
+    // Highlight active sidebar link, persist open groups, and preserve scroll
     if (sidebar) {
-        const savedScroll = sessionStorage.getItem('erpSidebarScroll');
-        if (savedScroll !== null) {
-            sidebar.scrollTop = parseInt(savedScroll, 10) || 0;
-        }
+        const savedGroups = JSON.parse(sessionStorage.getItem('erpSidebarGroups') || '{}');
+        sidebar.querySelectorAll('.collapse[id]').forEach(function (col) {
+            if (Object.prototype.hasOwnProperty.call(savedGroups, col.id)) {
+                col.classList.toggle('show', Boolean(savedGroups[col.id]));
+            }
+            col.addEventListener('shown.bs.collapse', function () {
+                const state = JSON.parse(sessionStorage.getItem('erpSidebarGroups') || '{}');
+                state[col.id] = true;
+                sessionStorage.setItem('erpSidebarGroups', JSON.stringify(state));
+            });
+            col.addEventListener('hidden.bs.collapse', function () {
+                const state = JSON.parse(sessionStorage.getItem('erpSidebarGroups') || '{}');
+                state[col.id] = false;
+                sessionStorage.setItem('erpSidebarGroups', JSON.stringify(state));
+            });
+        });
+
         const currentPath = window.location.pathname;
+        let activeLink = null;
         sidebar.querySelectorAll('.nav-link').forEach(function (link) {
             const href = link.getAttribute('href');
             if (href && (currentPath === href || (href !== '/' && href !== '/django-admin/' && currentPath.startsWith(href)))) {
                 link.classList.add('active');
+                activeLink = link;
                 const parentCollapse = link.closest('.collapse');
                 if (parentCollapse) {
                     parentCollapse.classList.add('show');
@@ -43,6 +58,20 @@ document.addEventListener('DOMContentLoaded', function () {
             link.addEventListener('click', function () {
                 sessionStorage.setItem('erpSidebarScroll', String(sidebar.scrollTop));
             });
+        });
+
+        requestAnimationFrame(function () {
+            const savedScroll = sessionStorage.getItem('erpSidebarScroll');
+            if (savedScroll !== null) {
+                sidebar.scrollTop = parseInt(savedScroll, 10) || 0;
+            }
+            if (activeLink) {
+                const linkRect = activeLink.getBoundingClientRect();
+                const sidebarRect = sidebar.getBoundingClientRect();
+                if (linkRect.top < sidebarRect.top || linkRect.bottom > sidebarRect.bottom) {
+                    activeLink.scrollIntoView({ block: 'nearest' });
+                }
+            }
         });
     }
 

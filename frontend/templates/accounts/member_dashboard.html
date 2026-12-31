@@ -70,7 +70,7 @@
 {% endif %}
 
 <div class="row g-3">
-    <div class="col-lg-6">
+    <div class="col-lg-4">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-pencil-square me-2 text-primary"></i>My Online Exams</span>
@@ -93,7 +93,30 @@
         </div>
     </div>
 
-    <div class="col-lg-6">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-event me-2 text-primary"></i>Upcoming Events</span>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for ev in upcoming_events %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="fw-medium">{{ ev.title }}</div>
+                            <small class="text-muted">
+                                {{ ev.event_date }}{% if ev.venue %} &bull; {{ ev.venue }}{% endif %}
+                            </small>
+                        </div>
+                        <span class="badge bg-light text-dark border">
+                            {% if ev.school %}School{% elif ev.local_association %}Local{% elif ev.district_association %}District{% else %}State{% endif %}
+                        </span>
+                    </li>
+                {% empty %}<li class="list-group-item text-muted small">No upcoming events scheduled yet.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-chat-left-text me-2 text-primary"></i>Support Tickets</span>

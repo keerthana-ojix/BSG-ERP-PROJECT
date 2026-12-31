@@ -189,6 +189,12 @@ class SchoolForm(StyledModelForm):
                 'list': 'karnataka-schools-list',
                 'placeholder': 'Select or type school name...',
             }),
+            'district_association': forms.Select(attrs={
+                'class': 'form-select',
+                'data-cascade-url': '/masters/ajax/local-associations/',
+                'data-cascade-target': '#id_local_association',
+                'data-cascade-param': 'district_association_id',
+            }),
         }
 
 

@@ -53,6 +53,15 @@ def circular_list(request):
     })
 
 
+@state_admin_required
+@require_POST
+def circular_delete(request, pk):
+    c = get_object_or_404(Circular, pk=pk)
+    c.delete()
+    messages.success(request, f'Circular "{c.title}" deleted.')
+    return redirect('communication:circular_list')
+
+
 @login_required
 def gallery_list(request):
     form = GalleryItemForm(request.POST or None, request.FILES or None)
@@ -212,4 +221,18 @@ def ticket_close(request, pk):
     ticket.closed_by = request.user
     ticket.save()
     messages.success(request, f'Ticket {ticket.ticket_number} closed.')
+    return redirect('communication:ticket_detail', pk=ticket.pk)
+
+
+@login_required
+@require_POST
+def ticket_reopen(request, pk):
+    ticket = get_object_or_404(_scoped_tickets(request.user), pk=pk)
+    if not request.user.is_admin_role:
+        raise PermissionDenied('Only administrators can reopen tickets.')
+    ticket.status = TicketStatus.IN_PROGRESS
+    ticket.closed_at = None
+    ticket.closed_by = None
+    ticket.save()
+    messages.success(request, f'Ticket {ticket.ticket_number} reopened.')
     return redirect('communication:ticket_detail', pk=ticket.pk)

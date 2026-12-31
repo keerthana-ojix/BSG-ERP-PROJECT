@@ -182,6 +182,15 @@ def member_dashboard(request):
         ExamRequest.objects.filter(member=member, approval_status=ApprovalStatus.APPROVED).select_related('exam')
         if member else []
     )
+    upcoming_events = (
+        Event.objects.filter(is_active=True).filter(
+            Q(district_association__isnull=True, local_association__isnull=True, school__isnull=True)
+            | Q(district_association_id=member.district_association_id, local_association__isnull=True, school__isnull=True)
+            | Q(local_association_id=member.local_association_id, school__isnull=True)
+            | Q(school_id=member.school_id)
+        )[:5]
+        if member else []
+    )
     return render(request, 'accounts/member_dashboard.html', {
         'member': member,
         'badges': badges,
@@ -190,6 +199,7 @@ def member_dashboard(request):
         'tickets': tickets,
         'attendances': attendances,
         'approved_exams': approved_exams,
+        'upcoming_events': upcoming_events,
         'recent_circulars': Circular.objects.filter(is_active=True)[:5],
     })
 

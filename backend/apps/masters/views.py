@@ -170,6 +170,31 @@ def local_assoc_list(request):
 
 
 @state_admin_required
+def local_assoc_edit(request, pk):
+    obj = get_object_or_404(LocalAssociation, pk=pk)
+    form = LocalAssociationForm(request.POST or None, instance=obj)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Local Association updated.')
+        return redirect('masters:local_assoc_list')
+    return render(request, 'masters/generic_form.html', {
+        'form': form, 'title': f'Edit Local Association: {obj.name}', 'back_url': 'masters:local_assoc_list',
+    })
+
+
+@state_admin_required
+@require_POST
+def local_assoc_delete(request, pk):
+    obj = get_object_or_404(LocalAssociation, pk=pk)
+    try:
+        obj.delete()
+        messages.success(request, f'Local Association "{obj.name}" deleted.')
+    except ProtectedError:
+        messages.error(request, f'Cannot delete "{obj.name}" because it is linked to existing schools or members.')
+    return redirect('masters:local_assoc_list')
+
+
+@state_admin_required
 def local_assoc_create(request):
     form = LocalAssociationForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
@@ -337,6 +362,32 @@ def school_review(request, pk):
     })
 
 
+@role_required(UserRole.STATE_ADMIN, UserRole.LOCAL_ASSOC)
+def school_edit(request, pk):
+    qs = scope_queryset(School.objects.all(), request.user, local_field='local_association_id')
+    school = get_object_or_404(qs, pk=pk)
+    form = SchoolForm(request.POST or None, instance=school)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'School updated.')
+        return redirect('masters:school_list')
+    return render(request, 'masters/generic_form.html', {
+        'form': form, 'title': f'Edit School: {school.name}', 'back_url': 'masters:school_list',
+    })
+
+
+@state_admin_required
+@require_POST
+def school_delete(request, pk):
+    school = get_object_or_404(School, pk=pk)
+    try:
+        school.delete()
+        messages.success(request, f'School "{school.name}" deleted.')
+    except ProtectedError:
+        messages.error(request, f'Cannot delete "{school.name}" because it has linked members or records.')
+    return redirect('masters:school_list')
+
+
 @admin_role_required
 def unit_leader_list(request):
     q = request.GET.get('q', '').strip()
@@ -369,6 +420,32 @@ def unit_leader_create(request):
         messages.success(request, 'Unit Leader added successfully.')
         return redirect('masters:unit_leader_list')
     return render(request, 'masters/generic_form.html', {'form': form, 'title': 'Add Unit Leader', 'back_url': 'masters:unit_leader_list', 'is_multipart': True})
+
+
+@role_required(UserRole.STATE_ADMIN, UserRole.SCHOOL)
+def unit_leader_edit(request, pk):
+    qs = scope_queryset(UnitLeader.objects.all(), request.user, school_field='school_id')
+    ul = get_object_or_404(qs, pk=pk)
+    form = UnitLeaderForm(request.POST or None, request.FILES or None, instance=ul)
+    if request.user.role == UserRole.SCHOOL and request.user.school_id:
+        form.fields['school'].queryset = School.objects.filter(pk=request.user.school_id)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Unit Leader updated.')
+        return redirect('masters:unit_leader_list')
+    return render(request, 'masters/generic_form.html', {
+        'form': form, 'title': f'Edit Unit Leader: {ul.full_name}', 'back_url': 'masters:unit_leader_list', 'is_multipart': True,
+    })
+
+
+@role_required(UserRole.STATE_ADMIN, UserRole.SCHOOL)
+@require_POST
+def unit_leader_delete(request, pk):
+    qs = scope_queryset(UnitLeader.objects.all(), request.user, school_field='school_id')
+    ul = get_object_or_404(qs, pk=pk)
+    ul.delete()
+    messages.success(request, f'Unit Leader "{ul.full_name}" deleted.')
+    return redirect('masters:unit_leader_list')
 
 
 def ajax_districts(request):

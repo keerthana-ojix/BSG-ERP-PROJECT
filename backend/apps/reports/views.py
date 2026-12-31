@@ -372,6 +372,113 @@ def my_progress_card_view(request):
     return _render_progress_card_html(request, member)
 
 
+@state_admin_required
+def excel_sample_template(request, import_type):
+    headers_map = {
+        'school': ['Name', 'Local Assoc ID', 'District Assoc ID', 'Phone'],
+        'unit_leader': ['School ID', 'Designation ID', 'Full Name', 'Mobile'],
+        'member': ['School ID', 'Full Name', 'Mobile', 'Group ID'],
+        'exam_result': ['Exam Request ID', 'Marks', 'Grade', 'Status (pass/fail)'],
+    }
+    headers = headers_map.get(import_type)
+    if not headers:
+        raise PermissionDenied('Invalid template type.')
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = import_type
+    ws.append(headers)
+    buf = BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    resp = HttpResponse(
+        buf.read(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    )
+    resp['Content-Disposition'] = f'attachment; filename="sample_{import_type}_import.xlsx"'
+    return resp
+
+
+@admin_role_required
+def export_report_excel(request):
+    user = request.user
+    report_type = request.GET.get('report_type', 'members')
+    district_id = request.GET.get('district_association', '').strip()
+    local_id = request.GET.get('local_association', '').strip()
+    school_id = request.GET.get('school', '').strip()
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = report_type
+
+    if report_type == 'schools':
+        ws.append(['School Name', 'Local Association', 'District Association', 'Status'])
+        qs = scope_queryset(
+            School.objects.select_related('local_association', 'district_association'),
+            user, district_field='district_association_id', local_field='local_association_id', school_field='pk',
+        )
+        if district_id:
+            qs = qs.filter(district_association_id=district_id)
+        if local_id:
+            qs = qs.filter(local_association_id=local_id)
+        if school_id:
+            qs = qs.filter(pk=school_id)
+        for s in qs:
+            ws.append([s.name, s.local_association.name, s.district_association.name, s.get_approval_status_display()])
+    elif report_type == 'leaders':
+        ws.append(['Full Name', 'School', 'Designation', 'Mobile'])
+        qs = scope_queryset(
+            UnitLeader.objects.select_related('school', 'designation'),
+            user, district_field='school__district_association_id', local_field='school__local_association_id', school_field='school_id',
+        )
+        if district_id:
+            qs = qs.filter(school__district_association_id=district_id)
+        if local_id:
+            qs = qs.filter(school__local_association_id=local_id)
+        if school_id:
+            qs = qs.filter(school_id=school_id)
+        for l in qs:
+            ws.append([l.full_name, l.school.name, l.designation.name, l.mobile_number])
+    elif report_type == 'results':
+        ws.append(['Member', 'Exam', 'Marks', 'Grade', 'Status'])
+        qs = scope_queryset(
+            ExamResult.objects.select_related('exam_request__exam', 'exam_request__member'),
+            user, district_field='exam_request__member__district_association_id',
+            local_field='exam_request__member__local_association_id', school_field='exam_request__member__school_id',
+        )
+        if district_id:
+            qs = qs.filter(exam_request__member__district_association_id=district_id)
+        if local_id:
+            qs = qs.filter(exam_request__member__local_association_id=local_id)
+        if school_id:
+            qs = qs.filter(exam_request__member__school_id=school_id)
+        for r in qs:
+            ws.append([r.exam_request.member.full_name, r.exam_request.exam.name, float(r.marks_obtained), r.grade, r.get_result_status_display()])
+    else:
+        ws.append(['Member Name', 'School', 'Local Association', 'District Association', 'Mobile', 'Status'])
+        qs = scope_queryset(
+            Member.objects.select_related('school', 'local_association', 'district_association'),
+            user, district_field='district_association_id', local_field='local_association_id', school_field='school_id',
+        )
+        if district_id:
+            qs = qs.filter(district_association_id=district_id)
+        if local_id:
+            qs = qs.filter(local_association_id=local_id)
+        if school_id:
+            qs = qs.filter(school_id=school_id)
+        for m in qs:
+            ws.append([m.full_name, m.school.name, m.local_association.name, m.district_association.name, m.mobile_number, m.get_approval_status_display()])
+
+    buf = BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    resp = HttpResponse(
+        buf.read(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    )
+    resp['Content-Disposition'] = f'attachment; filename="bsg_{report_type}_report.xlsx"'
+    return resp
+
+
 @login_required
 def member_progress_card_pdf(request, pk):
     qs = scope_queryset(

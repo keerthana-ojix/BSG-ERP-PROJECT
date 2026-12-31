@@ -6,6 +6,7 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span>Filter Administrative Reports</span>
         <div class="d-flex gap-2">
+            <a href="{% url 'reports:export_report_excel' %}?report_type={{ report_type }}&district_association={{ selected_district }}&local_association={{ selected_local }}&school={{ selected_school }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>Export Excel</a>
             <button onclick="window.print()" type="button" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer me-1"></i>Print Report</button>
             {% if user.is_state_admin %}<a href="{% url 'reports:excel_import' %}" class="btn btn-sm btn-teal"><i class="bi bi-file-earmark-excel me-1"></i>Excel Bulk Import</a>{% endif %}
         </div>

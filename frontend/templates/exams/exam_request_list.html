@@ -25,8 +25,8 @@
                     <td class="small">{{ r.linked_achievement.achievement.name|default:'-' }}</td>
                     <td>{% include 'includes/status_badge.html' with status=r.approval_status label=r.get_approval_status_display %}</td>
                     <td class="text-end">
-                        <a href="{% url 'exams:exam_request_review' r.pk %}" class="btn btn-sm btn-outline-primary">Review</a>
-                        <a href="{% url 'exams:exam_result_entry' r.pk %}" class="btn btn-sm btn-outline-secondary">Result</a>
+                        <a href="{% url 'exams:exam_request_review' r.pk %}" class="btn btn-sm btn-outline-primary">{% if user.role == 'school' %}View{% else %}Review{% endif %}</a>
+                        {% if user.is_state_admin %}<a href="{% url 'exams:exam_result_entry' r.pk %}" class="btn btn-sm btn-outline-secondary">Result</a>{% endif %}
                     </td>
                 </tr>
                 {% empty %}

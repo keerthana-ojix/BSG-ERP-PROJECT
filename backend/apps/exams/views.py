@@ -195,7 +195,7 @@ def exam_request_review(request, pk):
     })
 
 
-@admin_role_required
+@state_admin_required
 def exam_result_entry(request, pk):
     qs = scope_queryset(
         ExamRequest.objects.select_related('exam', 'member'),

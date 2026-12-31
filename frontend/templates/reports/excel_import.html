@@ -8,10 +8,10 @@
     </div></div></div>
     <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Expected Columns (Row 1 Header, Data from Row 2)</div><div class="card-body small">
         <ul>
-            <li><strong>Schools:</strong> Name | Local Assoc ID | District Assoc ID | Phone</li>
-            <li><strong>Unit Leaders:</strong> School ID | Designation ID | Full Name | Mobile</li>
-            <li><strong>Members:</strong> School ID | Full Name | Mobile | Group ID</li>
-            <li><strong>Exam Results:</strong> Exam Request ID | Marks | Grade | Status (pass/fail)</li>
+            <li><strong>Schools:</strong> Name | Local Assoc ID | District Assoc ID | Phone &mdash; <a href="{% url 'reports:excel_sample_template' 'school' %}">Download Sample</a></li>
+            <li><strong>Unit Leaders:</strong> School ID | Designation ID | Full Name | Mobile &mdash; <a href="{% url 'reports:excel_sample_template' 'unit_leader' %}">Download Sample</a></li>
+            <li><strong>Members:</strong> School ID | Full Name | Mobile | Group ID &mdash; <a href="{% url 'reports:excel_sample_template' 'member' %}">Download Sample</a></li>
+            <li><strong>Exam Results:</strong> Exam Request ID | Marks | Grade | Status (pass/fail) &mdash; <a href="{% url 'reports:excel_sample_template' 'exam_result' %}">Download Sample</a></li>
         </ul>
         {% if summary %}
             <div class="alert alert-info mb-0">Imported: <strong>{{ summary.created_count }}</strong>

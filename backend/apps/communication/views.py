@@ -112,6 +112,8 @@ def committee_list(request):
             return redirect('communication:committee_list')
         if ft == 'ann' and ann_form.is_valid():
             ann_form.save()
+            from django.core.cache import cache
+            cache.delete('bsg_scrolling_announcements')
             messages.success(request, 'Announcement added.')
             return redirect('communication:committee_list')
     return render(request, 'communication/committee_announcement.html', {

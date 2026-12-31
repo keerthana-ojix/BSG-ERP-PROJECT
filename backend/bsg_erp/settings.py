@@ -72,6 +72,14 @@ DATABASES = {
         'ENGINE': 'django_mongodb_backend',
         'HOST': os.environ.get('MONGODB_URI', ''),
         'NAME': os.environ.get('MONGODB_DB_NAME', 'bsg_karnataka_erp'),
+        'CONN_MAX_AGE': 300,
+    }
+}
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'bsg-erp-cache',
     }
 }
 

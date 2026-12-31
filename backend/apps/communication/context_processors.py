@@ -1,12 +1,17 @@
+from django.core.cache import cache
+
 from apps.accounts.models import UserRole
 from apps.communication.models import ScrollingAnnouncement, SupportTicket, TicketStatus
 
 
 def announcements_context(request):
-    try:
-        announcements = list(ScrollingAnnouncement.objects.filter(is_active=True)[:10])
-    except Exception:
-        announcements = []
+    announcements = cache.get('bsg_scrolling_announcements')
+    if announcements is None:
+        try:
+            announcements = list(ScrollingAnnouncement.objects.filter(is_active=True)[:10])
+            cache.set('bsg_scrolling_announcements', announcements, 60)
+        except Exception:
+            announcements = []
 
     unread_tickets = 0
     try:

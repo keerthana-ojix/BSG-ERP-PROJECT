@@ -4,28 +4,69 @@
 {% block content %}
 <div class="row g-3">
     <div class="col-lg-7">
-        <div class="card mb-3"><div class="card-body">
-            <p class="mb-1"><strong>Name:</strong> {{ member.full_name }}</p>
-            <p class="mb-1"><strong>Mobile:</strong> {{ member.mobile_number }}</p>
-            <p class="mb-1"><strong>School:</strong> {{ member.school.name }}</p>
-            <p class="mb-1"><strong>Local Assoc:</strong> {{ member.local_association.name }}</p>
-            <p class="mb-1"><strong>District Assoc:</strong> {{ member.district_association.name }}</p>
-            <p class="mb-0"><strong>Status:</strong> <span class="badge bg-warning text-dark">{{ member.get_approval_status_display }}</span></p>
-        </div></div>
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Member Details</span>
+                {% include 'includes/status_badge.html' with status=member.approval_status label=member.get_approval_status_display %}
+            </div>
+            <div class="card-body">
+                <div class="row g-2 small">
+                    <div class="col-sm-6"><strong>Full Name:</strong> {{ member.full_name }}</div>
+                    <div class="col-sm-6"><strong>Mobile:</strong> {{ member.mobile_number }}</div>
+                    <div class="col-sm-6"><strong>School:</strong> {{ member.school.name }}</div>
+                    <div class="col-sm-6"><strong>Group:</strong> {{ member.group.name|default:'-' }}</div>
+                    <div class="col-sm-6"><strong>Local Association:</strong> {{ member.local_association.name }}</div>
+                    <div class="col-sm-6"><strong>District Association:</strong> {{ member.district_association.name }}</div>
+                </div>
+            </div>
+        </div>
+
         {% if can_review %}
-        <div class="card"><div class="card-body">
-            <form method="post">{% csrf_token %}
-                <div class="mb-3"><label class="form-label fw-semibold small">Comments / Rejection Reason</label>{{ form.remarks }}{% if form.remarks.errors %}<div class="text-danger small">{{ form.remarks.errors|join:', ' }}</div>{% endif %}</div>
-                <button type="submit" name="action" value="approve" class="btn btn-success" data-confirm="Approve this member?">Approve</button>
-                <button type="submit" name="action" value="reject" class="btn btn-danger" data-confirm="Reject this member?">Reject</button>
-            </form>
-        </div></div>
+        <div class="card">
+            <div class="card-header">Approval Decision</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Remarks / Rejection Reason</label>
+                        {{ form.remarks }}
+                        {% if form.remarks.errors %}<div class="text-danger small">{{ form.remarks.errors|join:', ' }}</div>{% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" name="action" value="approve" class="btn btn-teal" data-confirm="Approve this member?">
+                            <i class="bi bi-check-circle me-1"></i> Approve
+                        </button>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger" data-confirm="Reject this member?">
+                            <i class="bi bi-x-circle me-1"></i> Reject
+                        </button>
+                        <a href="{% url 'membership:member_approval_queue' %}" class="btn btn-outline-secondary ms-auto">Back to Queue</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+            <a href="{% url 'membership:member_approval_queue' %}" class="btn btn-outline-secondary">Back to Queue</a>
         {% endif %}
     </div>
+
     <div class="col-lg-5">
-        <div class="card"><div class="card-header bg-white fw-semibold">Approval History</div><ul class="list-group list-group-flush">
-            {% for h in history %}<li class="list-group-item small"><strong>{{ h.stage|title }} - {{ h.get_action_display }}</strong> ({{ h.reviewed_at|date:'d M Y H:i' }})<br>{{ h.remarks }}</li>{% empty %}<li class="list-group-item text-muted small">No history.</li>{% endfor %}
-        </ul></div>
+        <div class="card">
+            <div class="card-header">Approval History</div>
+            <ul class="list-group list-group-flush">
+                {% for h in history %}
+                <li class="list-group-item small">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ h.stage|title }} &ndash; {{ h.get_action_display }}</strong>
+                        <span class="text-muted">{{ h.reviewed_at|date:'d M Y H:i' }}</span>
+                    </div>
+                    <div class="text-muted">By: {{ h.reviewed_by.full_name|default:'System' }}</div>
+                    {% if h.remarks %}<div class="mt-1 fst-italic">"{{ h.remarks }}"</div>{% endif %}
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted small">No approval history recorded.</li>
+                {% endfor %}
+            </ul>
+        </div>
     </div>
 </div>
 {% endblock %}

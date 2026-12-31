@@ -2,14 +2,18 @@
 {% block title %}Reports & Imports | BSG Karnataka ERP{% endblock %}
 {% block page_title %}Reports &amp; Bulk Imports{% endblock %}
 {% block content %}
-<div class="card mb-3">
-    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span class="fw-semibold">Filter Reports</span>
-        {% if user.is_state_admin %}<a href="{% url 'reports:excel_import' %}" class="btn btn-sm btn-success">Excel Bulk Import</a>{% endif %}
+<div class="card mb-3 no-print">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Filter Administrative Reports</span>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" type="button" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer me-1"></i>Print Report</button>
+            {% if user.is_state_admin %}<a href="{% url 'reports:excel_import' %}" class="btn btn-sm btn-teal"><i class="bi bi-file-earmark-excel me-1"></i>Excel Bulk Import</a>{% endif %}
+        </div>
     </div>
     <div class="card-body">
         <form method="get" class="row g-2 align-items-end">
-            <div class="col-md-2"><label class="form-label small">Report Type</label>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Report Type</label>
                 <select name="report_type" class="form-select form-select-sm">
                     <option value="members" {% if report_type == 'members' %}selected{% endif %}>Members</option>
                     <option value="schools" {% if report_type == 'schools' %}selected{% endif %}>Schools</option>
@@ -17,30 +21,67 @@
                     <option value="results" {% if report_type == 'results' %}selected{% endif %}>Exam Results</option>
                 </select>
             </div>
-            <div class="col-md-3"><label class="form-label small">District Association</label>
-                <select name="district_association" class="form-select form-select-sm"><option value="">All</option>{% for d in district_assocs %}<option value="{{ d.pk }}" {% if selected_district == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">District Association</label>
+                <select name="district_association" id="reportDistrictAssoc" class="form-select form-select-sm"
+                        data-cascade-url="{% url 'masters:ajax_local_assocs' %}"
+                        data-cascade-target="#reportLocalAssoc"
+                        data-cascade-param="district_association_id">
+                    <option value="">All District Associations</option>
+                    {% for d in district_assocs %}<option value="{{ d.pk }}" {% if selected_district == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                </select>
             </div>
-            <div class="col-md-2"><label class="form-label small">Local Association</label>
-                <select name="local_association" class="form-select form-select-sm"><option value="">All</option>{% for l in local_assocs %}<option value="{{ l.pk }}" {% if selected_local == l.pk|stringformat:'s' %}selected{% endif %}>{{ l.name }}</option>{% endfor %}</select>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Local Association</label>
+                <select name="local_association" id="reportLocalAssoc" class="form-select form-select-sm"
+                        data-cascade-url="{% url 'masters:ajax_schools' %}"
+                        data-cascade-target="#reportSchool"
+                        data-cascade-param="local_association_id">
+                    <option value="">All Local Assocs</option>
+                    {% for l in local_assocs %}<option value="{{ l.pk }}" {% if selected_local == l.pk|stringformat:'s' %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
+                </select>
             </div>
-            <div class="col-md-2"><label class="form-label small">School</label>
-                <select name="school" class="form-select form-select-sm"><option value="">All</option>{% for s in all_schools %}<option value="{{ s.pk }}" {% if selected_school == s.pk|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">School / College</label>
+                <select name="school" id="reportSchool" class="form-select form-select-sm">
+                    <option value="">All Schools</option>
+                    {% for s in all_schools %}<option value="{{ s.pk }}" {% if selected_school == s.pk|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                </select>
             </div>
-            <div class="col-md-2"><label class="form-label small">Student / Member ID</label><input type="text" name="student_id" value="{{ student_id }}" class="form-control form-control-sm" placeholder="ID or Code"></div>
-            <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100">Run</button></div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Student / Member ID</label>
+                <input type="text" name="student_id" value="{{ student_id }}" class="form-control form-control-sm" placeholder="ID or Code">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Run</button>
+            </div>
         </form>
     </div>
 </div>
 
-<div class="card"><div class="table-responsive">
-{% if report_type == 'schools' %}
-    <table class="table table-hover mb-0"><thead class="table-light"><tr><th>School</th><th>Local Assoc</th><th>District Assoc</th><th>Status</th></tr></thead><tbody>{% for s in schools %}<tr><td>{{ s.name }}</td><td>{{ s.local_association.name }}</td><td>{{ s.district_association.name }}</td><td>{{ s.get_approval_status_display }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-3">No records.</td></tr>{% endfor %}</tbody></table>
-{% elif report_type == 'leaders' %}
-    <table class="table table-hover mb-0"><thead class="table-light"><tr><th>Name</th><th>School</th><th>Designation</th><th>Mobile</th></tr></thead><tbody>{% for l in leaders %}<tr><td>{{ l.full_name }}</td><td>{{ l.school.name }}</td><td>{{ l.designation.name }}</td><td>{{ l.mobile_number }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-3">No records.</td></tr>{% endfor %}</tbody></table>
-{% elif report_type == 'results' %}
-    <table class="table table-hover mb-0"><thead class="table-light"><tr><th>Member</th><th>Exam</th><th>Marks</th><th>Grade</th><th>Status</th></tr></thead><tbody>{% for r in results %}<tr><td>{{ r.exam_request.member.full_name }}</td><td>{{ r.exam_request.exam.name }}</td><td>{{ r.marks_obtained }}</td><td>{{ r.grade }}</td><td>{{ r.get_result_status_display }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-3">No records.</td></tr>{% endfor %}</tbody></table>
-{% else %}
-    <table class="table table-hover mb-0"><thead class="table-light"><tr><th>ID</th><th>Name</th><th>School</th><th>Mobile</th><th>Status</th><th class="text-end">Print / PDF</th></tr></thead><tbody>{% for m in members %}<tr><td>{{ m.pk }}</td><td>{{ m.full_name }}</td><td>{{ m.school.name }}</td><td>{{ m.mobile_number }}</td><td>{{ m.get_approval_status_display }}</td><td class="text-end"><a href="{% url 'reports:print_member_details' m.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary">Print</a> <a href="{% url 'reports:member_progress_card_pdf' m.pk %}" class="btn btn-sm btn-outline-danger">PDF</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-3">No records.</td></tr>{% endfor %}</tbody></table>
-{% endif %}
-</div></div>
+<div class="card">
+    <div class="table-responsive">
+    {% if report_type == 'schools' %}
+        <table class="table table-hover mb-0">
+            <thead><tr><th>School</th><th>Local Association</th><th>District Association</th><th>Stage</th></tr></thead>
+            <tbody>{% for s in schools %}<tr><td class="fw-semibold">{{ s.name }}</td><td>{{ s.local_association.name }}</td><td>{{ s.district_association.name }}</td><td>{% include 'includes/status_badge.html' with status=s.approval_status label=s.get_approval_status_display %}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No school records found.</td></tr>{% endfor %}</tbody>
+        </table>
+    {% elif report_type == 'leaders' %}
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Name</th><th>School</th><th>Designation</th><th>Mobile</th></tr></thead>
+            <tbody>{% for l in leaders %}<tr><td class="fw-semibold">{{ l.full_name }}</td><td>{{ l.school.name }}</td><td>{{ l.designation.name }}</td><td>{{ l.mobile_number }}</td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No unit leader records found.</td></tr>{% endfor %}</tbody>
+        </table>
+    {% elif report_type == 'results' %}
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Member</th><th>Exam</th><th>Marks</th><th>Grade</th><th>Status</th></tr></thead>
+            <tbody>{% for r in results %}<tr><td class="fw-semibold">{{ r.exam_request.member.full_name }}</td><td>{{ r.exam_request.exam.name }}</td><td>{{ r.marks_obtained }}</td><td>{{ r.grade|default:'-' }}</td><td><span class="badge bg-{% if r.result_status == 'pass' %}success{% else %}danger{% endif %}">{{ r.get_result_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No exam results found.</td></tr>{% endfor %}</tbody>
+        </table>
+    {% else %}
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Name</th><th>School</th><th>Mobile</th><th>Stage</th><th class="text-end no-print">Actions</th></tr></thead>
+            <tbody>{% for m in members %}<tr><td class="fw-semibold">{{ m.full_name }}</td><td>{{ m.school.name }}</td><td>{{ m.mobile_number }}</td><td>{% include 'includes/status_badge.html' with status=m.approval_status label=m.get_approval_status_display %}</td><td class="text-end no-print"><a href="{% url 'reports:print_member_details' m.pk %}" target="_blank" class="btn btn-sm btn-outline-secondary">Print</a> <a href="{% url 'reports:progress_card_view' m.pk %}" class="btn btn-sm btn-outline-primary">Progress Card</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No member records found.</td></tr>{% endfor %}</tbody>
+        </table>
+    {% endif %}
+    </div>
+</div>
 {% endblock %}

@@ -3,18 +3,38 @@
 {% block page_title %}Schools &amp; Colleges{% endblock %}
 {% block content %}
 <div class="card">
-    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <form method="get" class="d-flex flex-wrap gap-2">
-            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search school...">
-            <select name="status" class="form-select form-select-sm" style="width:auto;"><option value="">All Statuses</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-            <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search school name or code..." style="min-width:210px;">
+            <select name="status" class="form-select form-select-sm" style="width:auto;">
+                <option value="">All Stages</option>
+                {% for val, label in status_choices %}<option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-sm btn-primary" type="submit">Filter</button>
+            {% if q or selected_status %}<a href="{% url 'masters:school_list' %}" class="btn btn-sm btn-outline-secondary">Reset</a>{% endif %}
         </form>
-        {% if user.is_state_admin or user.role == 'local_assoc' %}<a href="{% url 'masters:school_create' %}" class="btn btn-sm btn-success">Submit School</a>{% endif %}
+        {% if user.is_state_admin or user.role == 'local_assoc' %}
+            <a href="{% url 'masters:school_create' %}" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg me-1"></i>Submit School</a>
+        {% endif %}
     </div>
-    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
-        <thead class="table-light"><tr><th>School Name</th><th>Local Assoc</th><th>District Assoc</th><th>Status</th><th class="text-end">Action</th></tr></thead>
-        <tbody>{% for s in page_obj %}<tr><td class="fw-semibold">{{ s.name }}</td><td class="small">{{ s.local_association.name }}</td><td class="small">{{ s.district_association.name }}</td><td><span class="badge bg-{% if s.approval_status == 'approved' %}success{% elif s.approval_status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">{{ s.get_approval_status_display }}</span></td><td class="text-end"><a href="{% url 'masters:school_review' s.pk %}" class="btn btn-sm btn-outline-primary">View / Review</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No schools found.</td></tr>{% endfor %}</tbody>
-    </table></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>School Name</th><th>Local Association</th><th>District Association</th><th>Approval Stage</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+                {% for s in page_obj %}
+                <tr>
+                    <td class="fw-semibold">{{ s.name }}</td>
+                    <td class="small">{{ s.local_association.name }}</td>
+                    <td class="small">{{ s.district_association.name }}</td>
+                    <td>{% include 'includes/status_badge.html' with status=s.approval_status label=s.get_approval_status_display %}</td>
+                    <td class="text-end"><a href="{% url 'masters:school_review' s.pk %}" class="btn btn-sm btn-outline-primary">View / Review</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No schools found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     <div class="card-footer bg-white">{% include 'includes/pagination.html' %}</div>
 </div>
 {% endblock %}

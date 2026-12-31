@@ -1,0 +1,15 @@
+{% if status == 'approved' %}
+    <span class="badge bg-success-subtle text-success border border-success-subtle">Approved</span>
+{% elif status == 'rejected' %}
+    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>
+{% elif status == 'pending_school' %}
+    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Pending School Review</span>
+{% elif status == 'pending_local' %}
+    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Pending Local Association Review</span>
+{% elif status == 'pending_district' %}
+    <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">Pending District Association Review</span>
+{% elif status == 'pending_state' %}
+    <span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">Pending State Approval</span>
+{% else %}
+    <span class="badge bg-light text-dark border">{{ label|default:status }}</span>
+{% endif %}

@@ -1,49 +1,232 @@
 {% extends 'base.html' %}
-{% block title %}Admin Dashboard | BSG Karnataka ERP{% endblock %}
-{% block page_title %}Administrative Dashboard ({{ user.get_role_display }}){% endblock %}
+{% block title %}Dashboard | BSG Karnataka ERP{% endblock %}
+{% block page_title %}
+    {% if user.is_state_admin %}State Administration Dashboard
+    {% elif user.role == 'district_assoc' %}District Association Dashboard
+    {% elif user.role == 'local_assoc' %}Local Association Dashboard
+    {% else %}Institution Dashboard{% endif %}
+{% endblock %}
+
 {% block content %}
+<!-- KPI Summary Row (Role-Adapted) -->
 <div class="row g-3 mb-4">
-    {% if total_districts is not None %}
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Total Districts</div><div class="fs-3 fw-bold text-success">{{ total_districts }}</div></div></div>
+    {% if user.is_state_admin %}
+        <div class="col-sm-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Districts</div><div class="kpi-value">{{ total_districts }}</div></div></div>
+        <div class="col-sm-6 col-xl-2"><div class="kpi-card kpi-blue"><div class="kpi-label">District Assocs</div><div class="kpi-value">{{ total_district_assocs }}</div></div></div>
+        <div class="col-sm-6 col-xl-2"><div class="kpi-card kpi-teal"><div class="kpi-label">Local Assocs</div><div class="kpi-value">{{ total_local_assocs }}</div></div></div>
+        <div class="col-sm-6 col-xl-2"><div class="kpi-card"><div class="kpi-label">Active Schools</div><div class="kpi-value">{{ total_schools }}</div></div></div>
+        <div class="col-sm-6 col-xl-2"><div class="kpi-card kpi-teal"><div class="kpi-label">Active Members</div><div class="kpi-value">{{ total_members }}</div></div></div>
+        <div class="col-sm-6 col-xl-2"><div class="kpi-card kpi-red"><div class="kpi-label">Member Queue</div><div class="kpi-value">{{ pending_members }}</div></div></div>
+    {% elif user.role == 'district_assoc' %}
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-blue"><div class="kpi-label">Local Associations</div><div class="kpi-value">{{ total_local_assocs }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">District Schools</div><div class="kpi-value">{{ total_schools }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-teal"><div class="kpi-label">District Members</div><div class="kpi-value">{{ total_members }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-amber"><div class="kpi-label">Pending District Reviews</div><div class="kpi-value">{{ pending_members|add:pending_schools_list|length }}</div></div></div>
+    {% elif user.role == 'local_assoc' %}
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Affiliated Schools</div><div class="kpi-value">{{ total_schools }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-teal"><div class="kpi-label">Local Members</div><div class="kpi-value">{{ total_members }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-amber"><div class="kpi-label">Pending Member Reviews</div><div class="kpi-value">{{ pending_members }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-blue"><div class="kpi-label">Exam &amp; Badge Queue</div><div class="kpi-value">{{ pending_exams|add:pending_badges }}</div></div></div>
+    {% else %}
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-teal"><div class="kpi-label">Active Students / Members</div><div class="kpi-value">{{ total_members }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-amber"><div class="kpi-label">Pending Public Registrations</div><div class="kpi-value">{{ pending_public_regs }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card kpi-blue"><div class="kpi-label">Unit Leaders</div><div class="kpi-value">{{ unit_leaders_count|default:0 }}</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Certificates Issued</div><div class="kpi-value">{{ certificates_count|default:0 }}</div></div></div>
     {% endif %}
-    {% if total_district_assocs is not None %}
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">District Associations</div><div class="fs-3 fw-bold text-primary">{{ total_district_assocs }}</div></div></div>
-    {% endif %}
-    {% if total_local_assocs is not None %}
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Local Associations</div><div class="fs-3 fw-bold text-info">{{ total_local_assocs }}</div></div></div>
-    {% endif %}
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Active Schools / Colleges</div><div class="fs-3 fw-bold text-dark">{{ total_schools }}</div></div></div>
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Active Members</div><div class="fs-3 fw-bold text-success">{{ total_members }}</div></div></div>
-    {% if user.role == 'school' or user.is_state_admin %}
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Public Registrations</div><div class="fs-3 fw-bold text-warning">{{ pending_public_regs }}</div></div></div>
-    {% endif %}
-    {% if user.role != 'school' %}
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Member Approvals</div><div class="fs-3 fw-bold text-danger">{{ pending_members }}</div></div></div>
-    {% endif %}
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Exam Requests</div><div class="fs-3 fw-bold text-secondary">{{ pending_exams }}</div></div></div>
-    <div class="col-sm-6 col-xl-3"><div class="card kpi-card p-3"><div class="text-muted small">Pending Badge Approvals</div><div class="fs-3 fw-bold text-secondary">{{ pending_badges }}</div></div></div>
 </div>
-<div class="row g-3">
+
+<!-- Quick Actions Bar (Tailored by Role) -->
+<div class="card mb-4">
+    <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="small fw-semibold text-muted text-uppercase">Quick Actions</span>
+        <div class="d-flex flex-wrap gap-2">
+            {% if user.is_state_admin %}
+                <a href="{% url 'accounts:user_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus me-1"></i>Add User</a>
+                <a href="{% url 'masters:district_assoc_create' %}" class="btn btn-sm btn-outline-secondary">Add District Assoc</a>
+                <a href="{% url 'exams:exam_master_list' %}" class="btn btn-sm btn-outline-secondary">Exam &amp; Badge Masters</a>
+                <a href="{% url 'reports:excel_import' %}" class="btn btn-sm btn-outline-secondary">Excel Import</a>
+                <a href="{% url 'reports:report_hub' %}" class="btn btn-sm btn-teal">Statewide Reports</a>
+            {% elif user.role == 'district_assoc' %}
+                <a href="{% url 'masters:school_list' %}" class="btn btn-sm btn-primary">Review Schools</a>
+                <a href="{% url 'membership:member_approval_queue' %}" class="btn btn-sm btn-teal">Member Approvals</a>
+                <a href="{% url 'exams:exam_request_list' %}" class="btn btn-sm btn-outline-secondary">Exam Queue</a>
+                <a href="{% url 'reports:report_hub' %}" class="btn btn-sm btn-outline-secondary">District Reports</a>
+            {% elif user.role == 'local_assoc' %}
+                <a href="{% url 'masters:school_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Submit School</a>
+                <a href="{% url 'membership:member_approval_queue' %}" class="btn btn-sm btn-teal">Member Approvals</a>
+                <a href="{% url 'exams:exam_request_list' %}" class="btn btn-sm btn-outline-secondary">Exam Requests</a>
+                <a href="{% url 'reports:report_hub' %}" class="btn btn-sm btn-outline-secondary">Local Reports</a>
+            {% else %}
+                <a href="{% url 'membership:public_registration_queue' %}" class="btn btn-sm btn-primary">Review Public Registrations</a>
+                <a href="{% url 'membership:student_entry' %}" class="btn btn-sm btn-teal"><i class="bi bi-person-plus me-1"></i>Student Entry</a>
+                <a href="{% url 'exams:exam_request_create' %}" class="btn btn-sm btn-outline-secondary">Submit Exam Request</a>
+                <a href="{% url 'events:census_create' %}" class="btn btn-sm btn-outline-secondary">Submit Census</a>
+                <a href="{% url 'reports:report_hub' %}" class="btn btn-sm btn-outline-secondary">School Reports</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Role-Specific Action Queues -->
+<div class="row g-3 mb-4">
+    {% if user.role == 'school' %}
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-inbox me-2 text-primary"></i>Public Registrations Awaiting School Review</span>
+                <a href="{% url 'membership:public_registration_queue' %}" class="btn btn-sm btn-outline-secondary">View Queue</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Student Name</th><th>Mobile</th><th>Submitted</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                        {% for r in pending_public_regs_list %}
+                        <tr>
+                            <td class="fw-semibold">{{ r.full_name }}</td>
+                            <td>{{ r.mobile_number }}</td>
+                            <td class="small text-muted">{{ r.submitted_at|date:'d M Y' }}</td>
+                            <td class="text-end"><a href="{% url 'membership:public_registration_review' r.pk %}" class="btn btn-sm btn-primary">Review</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No public registrations pending review.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
     <div class="col-lg-6">
         <div class="card h-100">
-            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
-                <span>Recent Events</span><a href="{% url 'events:event_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person-check me-2 text-primary"></i>Members Pending Your Approval</span>
+                <a href="{% url 'membership:member_approval_queue' %}" class="btn btn-sm btn-outline-secondary">Full Queue</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Member</th><th>School</th><th>Stage</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                        {% for m in pending_members_list %}
+                        <tr>
+                            <td class="fw-semibold">{{ m.full_name }}</td>
+                            <td class="small">{{ m.school.name }}</td>
+                            <td>{% include 'includes/status_badge.html' with status=m.approval_status label=m.get_approval_status_display %}</td>
+                            <td class="text-end"><a href="{% url 'membership:member_review' m.pk %}" class="btn btn-sm btn-primary">Review</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No members pending at your stage.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user.is_state_admin or user.role == 'district_assoc' %}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bank me-2 text-primary"></i>Schools Pending Review</span>
+                <a href="{% url 'masters:school_list' %}" class="btn btn-sm btn-outline-secondary">All Schools</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>School Name</th><th>Local Assoc</th><th>Stage</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                        {% for s in pending_schools_list %}
+                        <tr>
+                            <td class="fw-semibold">{{ s.name }}</td>
+                            <td class="small">{{ s.local_association.name }}</td>
+                            <td>{% include 'includes/status_badge.html' with status=s.approval_status label=s.get_approval_status_display %}</td>
+                            <td class="text-end"><a href="{% url 'masters:school_review' s.pk %}" class="btn btn-sm btn-primary">Review</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No schools awaiting review at your stage.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-pencil-square me-2 text-primary"></i>Pending Exam Requests</span>
+                <a href="{% url 'exams:exam_request_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Student</th><th>Exam</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                        {% for er in pending_exams_list %}
+                        <tr>
+                            <td class="fw-semibold">{{ er.member.full_name }}</td>
+                            <td class="small">{{ er.exam.name }}</td>
+                            <td class="text-end"><a href="{% url 'exams:exam_request_review' er.pk %}" class="btn btn-sm btn-primary">Review</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">No exam requests pending.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Bottom Row: Events, Circulars & Recent Activity -->
+<div class="row g-3">
+    {% if user.is_state_admin %}
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Administrative Activity</div>
+            <ul class="list-group list-group-flush">
+                {% for h in recent_activity %}
+                    <li class="list-group-item small">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ h.stage|title }} &ndash; {{ h.get_action_display }}</strong>
+                            <span class="text-muted">{{ h.reviewed_at|date:'d M H:i' }}</span>
+                        </div>
+                        <div class="text-muted">By: {{ h.reviewed_by.full_name|default:'System' }}</div>
+                    </li>
+                {% empty %}<li class="list-group-item text-muted small">No recent activity.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="{% if user.is_state_admin %}col-lg-4{% else %}col-lg-6{% endif %}">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-event me-2 text-primary"></i>Upcoming Events</span>
+                <a href="{% url 'events:event_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
             </div>
             <ul class="list-group list-group-flush">
                 {% for ev in upcoming_events %}
-                    <li class="list-group-item d-flex justify-content-between"><span>{{ ev.title }}</span><span class="badge bg-light text-dark border">{{ ev.event_date }}</span></li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ ev.title }}</span>
+                        <span class="badge bg-light text-dark border">{{ ev.event_date }}</span>
+                    </li>
                 {% empty %}<li class="list-group-item text-muted small">No events recorded yet.</li>{% endfor %}
             </ul>
         </div>
     </div>
-    <div class="col-lg-6">
+
+    <div class="{% if user.is_state_admin %}col-lg-4{% else %}col-lg-6{% endif %}">
         <div class="card h-100">
-            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
-                <span>Latest Circulars</span><a href="{% url 'communication:circular_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-megaphone me-2 text-primary"></i>Latest Circulars</span>
+                <a href="{% url 'communication:circular_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
             </div>
             <ul class="list-group list-group-flush">
                 {% for c in recent_circulars %}
-                    <li class="list-group-item d-flex justify-content-between"><span>{{ c.title }}</span><span class="small text-muted">{{ c.created_at|date:'d M Y' }}</span></li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ c.title }}</span>
+                        <span class="small text-muted">{{ c.created_at|date:'d M Y' }}</span>
+                    </li>
                 {% empty %}<li class="list-group-item text-muted small">No circulars published yet.</li>{% endfor %}
             </ul>
         </div>

@@ -1,75 +1,98 @@
-<aside class="erp-sidebar" id="erpSidebar">
+<aside class="erp-sidebar no-print" id="erpSidebar">
     <div class="brand-box">
-        <div class="fw-bold fs-6"><i class="bi bi-shield-check me-2 text-warning"></i>BSG Karnataka</div>
-        <div class="small text-white-50">ERP Management Portal</div>
+        <div class="fw-bold fs-6"><i class="bi bi-shield-check me-2 text-info"></i>BSG Karnataka</div>
+        <div class="small text-white-50">Administration &amp; Member ERP</div>
     </div>
+
     <nav class="nav flex-column pb-4">
         {% if user.role == 'member' %}
-            <div class="nav-section">Member Portal</div>
-            <a class="nav-link" href="{% url 'accounts:member_dashboard' %}"><i class="bi bi-speedometer2"></i> My Dashboard</a>
+            <div class="px-3 pt-3 pb-1 small text-uppercase text-white-50 fw-semibold">My Portal</div>
+            <a class="nav-link" href="{% url 'accounts:member_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
             <a class="nav-link" href="{% url 'membership:member_my_profile' %}"><i class="bi bi-person-badge"></i> My Profile</a>
-            <a class="nav-link" href="{% url 'exams:my_exams' %}"><i class="bi bi-pencil-square"></i> My Online Exams</a>
+            <a class="nav-link" href="{% url 'exams:my_exams' %}"><i class="bi bi-pencil-square"></i> Online Exams</a>
             <a class="nav-link" href="{% url 'reports:my_progress_card_view' %}"><i class="bi bi-card-checklist"></i> Progress Card</a>
-            <a class="nav-link" href="{% url 'reports:my_progress_card_pdf' %}"><i class="bi bi-file-earmark-pdf"></i> Progress Card PDF</a>
-            <a class="nav-link" href="{% url 'events:certificate_list' %}"><i class="bi bi-award"></i> My Certificates</a>
+            <a class="nav-link" href="{% url 'events:certificate_list' %}"><i class="bi bi-award"></i> Certificates</a>
             <a class="nav-link" href="{% url 'communication:ticket_list' %}"><i class="bi bi-chat-left-text"></i> Support Tickets</a>
-            <div class="nav-section">Information</div>
+
+            <div class="px-3 pt-3 pb-1 small text-uppercase text-white-50 fw-semibold">Announcements &amp; Resources</div>
             <a class="nav-link" href="{% url 'communication:circular_list' %}"><i class="bi bi-file-text"></i> Circulars</a>
             <a class="nav-link" href="{% url 'communication:publication_list' %}"><i class="bi bi-book"></i> Publications</a>
             <a class="nav-link" href="{% url 'communication:gallery_list' %}"><i class="bi bi-images"></i> Gallery</a>
             <a class="nav-link" href="{% url 'communication:committee_list' %}"><i class="bi bi-people"></i> Committees</a>
         {% else %}
-            <div class="nav-section">Overview</div>
-            <a class="nav-link" href="{% url 'accounts:admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link mt-2" href="{% url 'accounts:admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
 
-            {% if user.is_state_admin %}
-                <div class="nav-section">Master Data &amp; Users</div>
-                <a class="nav-link" href="{% url 'accounts:user_list' %}"><i class="bi bi-people"></i> Users &amp; Roles</a>
-                <a class="nav-link" href="{% url 'masters:state_list' %}"><i class="bi bi-geo-alt"></i> States / Districts / Cities</a>
-                <a class="nav-link" href="{% url 'masters:district_assoc_list' %}"><i class="bi bi-building"></i> District Associations</a>
+            {% if user.is_state_admin or user.role == 'district_assoc' %}
+            <button class="nav-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navOrg">
+                <span>Organization &amp; Users</span><i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="collapse show" id="navOrg">
+                {% if user.is_state_admin %}
+                    <a class="nav-link" href="{% url 'accounts:user_list' %}"><i class="bi bi-people"></i> Users &amp; Roles</a>
+                    <a class="nav-link" href="{% url 'masters:state_list' %}"><i class="bi bi-geo-alt"></i> Geography Masters</a>
+                    <a class="nav-link" href="{% url 'masters:district_assoc_list' %}"><i class="bi bi-building"></i> District Associations</a>
+                    <a class="nav-link" href="{% url 'masters:lookup_masters' %}"><i class="bi bi-tags"></i> Groups &amp; Subjects</a>
+                {% endif %}
                 <a class="nav-link" href="{% url 'masters:local_assoc_list' %}"><i class="bi bi-diagram-3"></i> Local Associations</a>
-                <a class="nav-link" href="{% url 'masters:lookup_masters' %}"><i class="bi bi-tags"></i> Groups, Subjects &amp; Masters</a>
-            {% elif user.role == 'district_assoc' %}
-                <div class="nav-section">Organization</div>
-                <a class="nav-link" href="{% url 'masters:local_assoc_list' %}"><i class="bi bi-diagram-3"></i> Local Associations</a>
+            </div>
             {% endif %}
 
-            <div class="nav-section">Institutions &amp; Leaders</div>
-            <a class="nav-link" href="{% url 'masters:school_list' %}"><i class="bi bi-bank"></i> Schools / Colleges</a>
-            <a class="nav-link" href="{% url 'masters:unit_leader_list' %}"><i class="bi bi-person-workspace"></i> Unit Leaders</a>
+            <button class="nav-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navInst">
+                <span>Institutions &amp; Leaders</span><i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="collapse show" id="navInst">
+                <a class="nav-link" href="{% url 'masters:school_list' %}"><i class="bi bi-bank"></i> Schools / Colleges</a>
+                <a class="nav-link" href="{% url 'masters:unit_leader_list' %}"><i class="bi bi-person-workspace"></i> Unit Leaders</a>
+            </div>
 
-            <div class="nav-section">Membership</div>
-            {% if user.role == 'school' or user.is_state_admin %}
-                <a class="nav-link" href="{% url 'membership:public_registration_queue' %}"><i class="bi bi-inbox"></i> Public Registrations</a>
-                <a class="nav-link" href="{% url 'membership:student_entry' %}"><i class="bi bi-person-plus"></i> Student / Member Entry</a>
-            {% endif %}
-            <a class="nav-link" href="{% url 'membership:member_list' %}"><i class="bi bi-person-lines-fill"></i> Members</a>
-            {% if user.role != 'school' %}
-                <a class="nav-link" href="{% url 'membership:member_approval_queue' %}"><i class="bi bi-check2-square"></i> Member Approvals</a>
-            {% endif %}
+            <button class="nav-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navMember">
+                <span>Membership</span><i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="collapse show" id="navMember">
+                {% if user.role == 'school' or user.is_state_admin %}
+                    <a class="nav-link" href="{% url 'membership:public_registration_queue' %}"><i class="bi bi-inbox"></i> Public Registrations</a>
+                    <a class="nav-link" href="{% url 'membership:student_entry' %}"><i class="bi bi-person-plus"></i> Student / Member Entry</a>
+                {% endif %}
+                <a class="nav-link" href="{% url 'membership:member_list' %}"><i class="bi bi-person-lines-fill"></i> Members Directory</a>
+                {% if user.role != 'school' %}
+                    <a class="nav-link" href="{% url 'membership:member_approval_queue' %}"><i class="bi bi-check2-square"></i> Member Approvals</a>
+                {% endif %}
+            </div>
 
-            <div class="nav-section">Exams, Badges &amp; Achievements</div>
-            {% if user.is_state_admin %}
-                <a class="nav-link" href="{% url 'exams:exam_master_list' %}"><i class="bi bi-journal-text"></i> Exam / Badge Masters</a>
-            {% endif %}
-            <a class="nav-link" href="{% url 'exams:exam_request_list' %}"><i class="bi bi-pencil-square"></i> Exam Requests</a>
-            <a class="nav-link" href="{% url 'exams:badge_assignment_list' %}"><i class="bi bi-patch-check"></i> Badges &amp; Achievements</a>
+            <button class="nav-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navExams">
+                <span>Exams &amp; Badges</span><i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="collapse" id="navExams">
+                {% if user.is_state_admin %}
+                    <a class="nav-link" href="{% url 'exams:exam_master_list' %}"><i class="bi bi-journal-text"></i> Exam / Badge Masters</a>
+                {% endif %}
+                <a class="nav-link" href="{% url 'exams:exam_request_list' %}"><i class="bi bi-pencil-square"></i> Exam Requests</a>
+                <a class="nav-link" href="{% url 'exams:badge_assignment_list' %}"><i class="bi bi-patch-check"></i> Badges &amp; Achievements</a>
+            </div>
 
-            <div class="nav-section">Events, Census &amp; Certificates</div>
-            <a class="nav-link" href="{% url 'events:event_list' %}"><i class="bi bi-calendar-event"></i> Events &amp; Attendance</a>
-            <a class="nav-link" href="{% url 'events:census_list' %}"><i class="bi bi-clipboard-data"></i> Census</a>
-            <a class="nav-link" href="{% url 'events:certificate_list' %}"><i class="bi bi-award"></i> Certificates</a>
+            <button class="nav-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navEvents">
+                <span>Events &amp; Certificates</span><i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="collapse" id="navEvents">
+                <a class="nav-link" href="{% url 'events:event_list' %}"><i class="bi bi-calendar-event"></i> Events &amp; Attendance</a>
+                <a class="nav-link" href="{% url 'events:census_list' %}"><i class="bi bi-clipboard-data"></i> Census Records</a>
+                <a class="nav-link" href="{% url 'events:certificate_list' %}"><i class="bi bi-award"></i> Certificates</a>
+            </div>
 
-            <div class="nav-section">Communication &amp; Reports</div>
-            <a class="nav-link" href="{% url 'communication:circular_list' %}"><i class="bi bi-megaphone"></i> Circulars</a>
-            <a class="nav-link" href="{% url 'communication:publication_list' %}"><i class="bi bi-book"></i> Publications</a>
-            <a class="nav-link" href="{% url 'communication:gallery_list' %}"><i class="bi bi-images"></i> Gallery</a>
-            <a class="nav-link" href="{% url 'communication:committee_list' %}"><i class="bi bi-people-fill"></i> Committees &amp; Announcements</a>
-            <a class="nav-link" href="{% url 'communication:ticket_list' %}"><i class="bi bi-life-preserver"></i> Support Tickets</a>
-            <a class="nav-link" href="{% url 'reports:report_hub' %}"><i class="bi bi-bar-chart-line"></i> Reports &amp; Imports</a>
-            {% if user.is_state_admin %}
-                <a class="nav-link" href="/django-admin/" target="_blank"><i class="bi bi-database"></i> Database Admin</a>
-            {% endif %}
+            <button class="nav-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navComm">
+                <span>Communication &amp; Reports</span><i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="collapse" id="navComm">
+                <a class="nav-link" href="{% url 'communication:circular_list' %}"><i class="bi bi-megaphone"></i> Circulars</a>
+                <a class="nav-link" href="{% url 'communication:publication_list' %}"><i class="bi bi-book"></i> Publications</a>
+                <a class="nav-link" href="{% url 'communication:gallery_list' %}"><i class="bi bi-images"></i> Gallery</a>
+                <a class="nav-link" href="{% url 'communication:committee_list' %}"><i class="bi bi-people-fill"></i> Committees &amp; Notices</a>
+                <a class="nav-link" href="{% url 'communication:ticket_list' %}"><i class="bi bi-life-preserver"></i> Support Tickets</a>
+                <a class="nav-link" href="{% url 'reports:report_hub' %}"><i class="bi bi-bar-chart-line"></i> Reports &amp; Imports</a>
+                {% if user.is_state_admin %}
+                    <a class="nav-link" href="/django-admin/" target="_blank"><i class="bi bi-database"></i> Database Admin</a>
+                {% endif %}
+            </div>
         {% endif %}
     </nav>
 </aside>

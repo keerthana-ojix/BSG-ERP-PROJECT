@@ -9,11 +9,11 @@ from django.views.decorators.http import require_POST
 from apps.accounts.forms import ERPPasswordChangeForm, MobileLoginForm, UserCreateForm, UserUpdateForm
 from apps.accounts.models import User, UserRole
 from apps.communication.models import Circular, SupportTicket, TicketStatus
-from apps.core.models import ApprovalStatus
+from apps.core.models import ApprovalHistory, ApprovalStatus
 from apps.core.permissions import admin_role_required, role_required, scope_queryset, state_admin_required
 from apps.events.models import Certificate, Event, EventAttendance
 from apps.exams.models import ExamRequest, MemberAchievement, MemberBadge
-from apps.masters.models import District, DistrictAssociation, LocalAssociation, School
+from apps.masters.models import District, DistrictAssociation, LocalAssociation, School, UnitLeader
 from apps.membership.models import Member, PublicRegistration
 
 
@@ -80,6 +80,57 @@ def admin_dashboard(request):
         school_field='member__school_id',
     )
 
+    pending_stage = (
+        ApprovalStatus.PENDING_STATE if user.is_state_admin
+        else ApprovalStatus.PENDING_DISTRICT if user.role == UserRole.DISTRICT_ASSOC
+        else ApprovalStatus.PENDING_LOCAL if user.role == UserRole.LOCAL_ASSOC
+        else '__none__'
+    )
+    pending_public_regs_list = (
+        PublicRegistration.objects.filter(school_id=user.school_id, status=ApprovalStatus.PENDING_SCHOOL).select_related('school')[:5]
+        if user.role == UserRole.SCHOOL
+        else PublicRegistration.objects.filter(status=ApprovalStatus.PENDING_SCHOOL).select_related('school')[:5]
+        if user.is_state_admin
+        else []
+    )
+    pending_schools_list = (
+        schools_qs.filter(approval_status=pending_stage).select_related('local_association', 'district_association')[:5]
+        if user.role in (UserRole.STATE_ADMIN, UserRole.DISTRICT_ASSOC) or user.is_superuser
+        else []
+    )
+    pending_members_list = (
+        members_qs.filter(approval_status=pending_stage).select_related('school')[:5]
+        if user.role != UserRole.SCHOOL
+        else []
+    )
+    pending_exams_list = (
+        exam_req_qs.filter(approval_status=pending_stage).select_related('exam', 'member')[:5]
+        if user.role != UserRole.SCHOOL
+        else []
+    )
+    pending_badges_list = (
+        badge_qs.filter(approval_status=pending_stage).select_related('badge', 'member')[:5]
+        if user.role != UserRole.SCHOOL
+        else []
+    )
+    pending_local_assocs_list = (
+        LocalAssociation.objects.filter(approval_status=ApprovalStatus.PENDING_STATE).select_related('district_association')[:5]
+        if user.is_state_admin
+        else []
+    )
+    unit_leaders_count = (
+        UnitLeader.objects.filter(school_id=user.school_id, is_active=True).count()
+        if user.role == UserRole.SCHOOL
+        else UnitLeader.objects.filter(is_active=True).count()
+        if user.is_state_admin
+        else None
+    )
+    certificates_count = (
+        Certificate.objects.filter(member__school_id=user.school_id).count()
+        if user.role == UserRole.SCHOOL
+        else None
+    )
+
     context = {
         'total_districts': District.objects.filter(is_active=True).count() if user.is_state_admin else None,
         'total_district_assocs': DistrictAssociation.objects.filter(is_active=True).count() if user.is_state_admin else None,
@@ -92,6 +143,8 @@ def admin_dashboard(request):
         ),
         'total_schools': schools_qs.filter(is_active=True).count(),
         'total_members': members_qs.filter(is_active=True).count(),
+        'unit_leaders_count': unit_leaders_count,
+        'certificates_count': certificates_count,
         'pending_public_regs': (
             PublicRegistration.objects.filter(school_id=user.school_id, status=ApprovalStatus.PENDING_SCHOOL).count()
             if user.role == UserRole.SCHOOL
@@ -99,17 +152,18 @@ def admin_dashboard(request):
             if user.is_state_admin
             else 0
         ),
-        'pending_members': members_qs.filter(
-            approval_status=(
-                ApprovalStatus.PENDING_STATE if user.is_state_admin
-                else ApprovalStatus.PENDING_DISTRICT if user.role == UserRole.DISTRICT_ASSOC
-                else ApprovalStatus.PENDING_LOCAL if user.role == UserRole.LOCAL_ASSOC
-                else '__none__'
-            )
-        ).count(),
+        'pending_members': members_qs.filter(approval_status=pending_stage).count(),
         'pending_exams': exam_req_qs.exclude(approval_status__in=[ApprovalStatus.APPROVED, ApprovalStatus.REJECTED]).count(),
         'pending_badges': badge_qs.exclude(approval_status__in=[ApprovalStatus.APPROVED, ApprovalStatus.REJECTED]).count(),
+        'pending_achievements': ach_qs.filter(approval_status=pending_stage).count(),
         'active_achievements': ach_qs.filter(is_active=True).count(),
+        'pending_public_regs_list': pending_public_regs_list,
+        'pending_schools_list': pending_schools_list,
+        'pending_members_list': pending_members_list,
+        'pending_exams_list': pending_exams_list,
+        'pending_badges_list': pending_badges_list,
+        'pending_local_assocs_list': pending_local_assocs_list,
+        'recent_activity': ApprovalHistory.objects.select_related('reviewed_by')[:8] if user.is_state_admin else [],
         'upcoming_events': Event.objects.filter(is_active=True)[:5],
         'recent_circulars': Circular.objects.filter(is_active=True)[:5],
     }

@@ -2,11 +2,36 @@
 {% block title %}Member Approvals | BSG Karnataka ERP{% endblock %}
 {% block page_title %}Member Approval Queue{% endblock %}
 {% block content %}
+<div class="alert alert-light border d-flex align-items-center justify-content-between mb-3">
+    <div class="small">
+        <strong>Your Review Stage:</strong>
+        {% if user.role == 'local_assoc' %}Local Association Review (Stage 1 of 3 &rarr; Next: District Association)
+        {% elif user.role == 'district_assoc' %}District Association Review (Stage 2 of 3 &rarr; Next: State Admin)
+        {% else %}State Final Approval (Stage 3 of 3 &rarr; Activates Member &amp; Login Account){% endif %}
+    </div>
+</div>
 <div class="card">
-    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
-        <thead class="table-light"><tr><th>Name</th><th>Mobile</th><th>School</th><th>Stage</th><th class="text-end">Action</th></tr></thead>
-        <tbody>{% for m in page_obj %}<tr><td class="fw-semibold">{{ m.full_name }}</td><td>{{ m.mobile_number }}</td><td class="small">{{ m.school.name }}</td><td><span class="badge bg-warning text-dark">{{ m.get_approval_status_display }}</span></td><td class="text-end"><a href="{% url 'membership:member_review' m.pk %}" class="btn btn-sm btn-outline-primary">Review</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No members pending your approval.</td></tr>{% endfor %}</tbody>
-    </table></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>Member Name</th><th>Mobile</th><th>School</th><th>Submitted</th><th>Current Stage</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for m in page_obj %}
+                <tr>
+                    <td class="fw-semibold">{{ m.full_name }}</td>
+                    <td>{{ m.mobile_number }}</td>
+                    <td class="small">{{ m.school.name }}</td>
+                    <td class="small text-muted">{{ m.submitted_at|date:'d M Y' }}</td>
+                    <td>{% include 'includes/status_badge.html' with status=m.approval_status label=m.get_approval_status_display %}</td>
+                    <td class="text-end"><a href="{% url 'membership:member_review' m.pk %}" class="btn btn-sm btn-primary">Review</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No members are currently awaiting your approval.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     <div class="card-footer bg-white">{% include 'includes/pagination.html' %}</div>
 </div>
 {% endblock %}

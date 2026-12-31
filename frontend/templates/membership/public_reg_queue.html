@@ -1,12 +1,29 @@
 {% extends 'base.html' %}
 {% block title %}Public Registrations | BSG Karnataka ERP{% endblock %}
-{% block page_title %}Public Registration Queue{% endblock %}
+{% block page_title %}Public Registration Review Queue{% endblock %}
 {% block content %}
 <div class="card">
-    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
-        <thead class="table-light"><tr><th>Name</th><th>Mobile</th><th>School</th><th>Submitted</th><th>Status</th><th class="text-end">Action</th></tr></thead>
-        <tbody>{% for r in page_obj %}<tr><td class="fw-semibold">{{ r.full_name }}</td><td>{{ r.mobile_number }}</td><td>{{ r.school.name }}</td><td class="small">{{ r.submitted_at|date:'d M Y' }}</td><td><span class="badge bg-warning text-dark">{{ r.get_status_display }}</span></td><td class="text-end"><a href="{% url 'membership:public_registration_review' r.pk %}" class="btn btn-sm btn-outline-primary">Review</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No public registrations found.</td></tr>{% endfor %}</tbody>
-    </table></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>Applicant Name</th><th>Mobile</th><th>Target School</th><th>Submitted</th><th>Stage</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for r in page_obj %}
+                <tr>
+                    <td class="fw-semibold">{{ r.full_name }}</td>
+                    <td>{{ r.mobile_number }}</td>
+                    <td class="small">{{ r.school.name }}</td>
+                    <td class="small text-muted">{{ r.submitted_at|date:'d M Y' }}</td>
+                    <td>{% include 'includes/status_badge.html' with status=r.status label=r.get_status_display %}</td>
+                    <td class="text-end"><a href="{% url 'membership:public_registration_review' r.pk %}" class="btn btn-sm btn-primary">Review</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No public registrations awaiting review.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     <div class="card-footer bg-white">{% include 'includes/pagination.html' %}</div>
 </div>
 {% endblock %}

@@ -205,9 +205,9 @@ def _render_progress_card_pdf(member):
     width, height = A4
 
     # Header banner
-    p.setFillColor(colors.HexColor('#1B4332'))
+    p.setFillColor(colors.HexColor('#0F2942'))
     p.rect(0, height - 34 * mm, width, 34 * mm, fill=1, stroke=0)
-    p.setFillColor(colors.HexColor('#D97706'))
+    p.setFillColor(colors.HexColor('#0D9488'))
     p.rect(0, height - 36 * mm, width, 2 * mm, fill=1, stroke=0)
 
     p.setFillColor(colors.white)
@@ -264,7 +264,7 @@ def _render_progress_card_pdf(member):
 
     res_table = Table(res_data, colWidths=[72 * mm, 25 * mm, 27 * mm, 22 * mm, 28 * mm])
     res_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1B4332')),
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0F2942')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
         ('FONTSIZE', (0, 0), (-1, -1), 8.5),
@@ -292,7 +292,7 @@ def _render_progress_card_pdf(member):
 
     ba_table = Table(ba_data, colWidths=[87 * mm, 87 * mm])
     ba_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2D6A4F')),
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0D9488')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
         ('FONTSIZE', (0, 0), (-1, -1), 8.5),

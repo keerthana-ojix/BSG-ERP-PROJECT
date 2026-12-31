@@ -1,38 +1,66 @@
 {% extends 'base.html' %}
-{% block title %}Member Dashboard | BSG Karnataka ERP{% endblock %}
-{% block page_title %}Member Dashboard{% endblock %}
+{% block title %}My Dashboard | BSG Karnataka ERP{% endblock %}
+{% block page_title %}Member Portal{% endblock %}
+
 {% block content %}
 {% if member %}
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card p-3 h-100">
-            <h5 class="mb-1 fw-bold">{{ member.full_name }}</h5>
-            <div class="small text-muted">{{ member.school.name }}</div>
-            <div class="mt-2 small">
-                <div><strong>Mobile:</strong> {{ member.mobile_number }}</div>
-                <div><strong>Local Assoc:</strong> {{ member.local_association.name }}</div>
-                <div><strong>District Assoc:</strong> {{ member.district_association.name }}</div>
-            </div>
-            <div class="mt-3 d-flex flex-wrap gap-2">
-                <a href="{% url 'membership:member_my_profile' %}" class="btn btn-sm btn-outline-primary">Full Profile</a>
-                <a href="{% url 'reports:my_progress_card_view' %}" class="btn btn-sm btn-success">Progress Card</a>
-                <a href="{% url 'reports:my_progress_card_pdf' %}" class="btn btn-sm btn-outline-danger">PDF</a>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center" style="width:52px;height:52px;">
+                        <i class="bi bi-person-badge fs-4 text-primary"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{{ member.full_name }}</h5>
+                        <div class="small text-muted">{{ member.group.name|default:'Scout / Guide Member' }}</div>
+                    </div>
+                </div>
+                <div class="small border-top pt-3">
+                    <div class="mb-1"><strong>School:</strong> {{ member.school.name }}</div>
+                    <div class="mb-1"><strong>Local Association:</strong> {{ member.local_association.name }}</div>
+                    <div class="mb-1"><strong>District Association:</strong> {{ member.district_association.name }}</div>
+                    <div class="mb-2"><strong>Mobile:</strong> {{ member.mobile_number }}</div>
+                    <div>{% include 'includes/status_badge.html' with status=member.approval_status label=member.get_approval_status_display %}</div>
+                </div>
+                <div class="mt-3 d-flex flex-wrap gap-2">
+                    <a href="{% url 'membership:member_my_profile' %}" class="btn btn-sm btn-outline-secondary">View Profile</a>
+                    <a href="{% url 'reports:my_progress_card_view' %}" class="btn btn-sm btn-primary">Progress Card</a>
+                    <a href="{% url 'reports:my_progress_card_pdf' %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-8">
-        <div class="row g-3">
-            <div class="col-sm-4"><div class="card kpi-card p-3"><div class="small text-muted">Active Badges</div><div class="fs-3 fw-bold text-warning">{{ badges|length }}</div></div></div>
-            <div class="col-sm-4"><div class="card kpi-card p-3"><div class="small text-muted">Active Achievements</div><div class="fs-3 fw-bold text-success">{{ achievements|length }}</div></div></div>
-            <div class="col-sm-4"><div class="card kpi-card p-3"><div class="small text-muted">Certificates</div><div class="fs-3 fw-bold text-primary">{{ certificates|length }}</div></div></div>
-        </div>
-        <div class="card mt-3 p-3">
-            <h6 class="small text-uppercase text-muted">Badges &amp; Achievements</h6>
-            <div class="mb-2">
-                {% for b in badges %}<span class="badge bg-warning text-dark me-1">{{ b.badge.name }}</span>{% empty %}<span class="text-muted small">No active badges yet.</span>{% endfor %}
+
+    <div class="col-lg-8">
+        <div class="row g-3 mb-3">
+            <div class="col-sm-4">
+                <div class="kpi-card kpi-amber"><div class="kpi-label">Badges Earned</div><div class="kpi-value">{{ badges|length }}</div></div>
             </div>
-            <div>
-                {% for a in achievements %}<span class="badge bg-success me-1">{{ a.achievement.name }}</span>{% empty %}<span class="text-muted small">No active achievements yet.</span>{% endfor %}
+            <div class="col-sm-4">
+                <div class="kpi-card kpi-teal"><div class="kpi-label">Achievements</div><div class="kpi-value">{{ achievements|length }}</div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="kpi-card kpi-blue"><div class="kpi-label">Certificates</div><div class="kpi-value">{{ certificates|length }}</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="bi bi-award me-2 text-primary"></i>Badges &amp; Achievements</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="small fw-semibold text-muted text-uppercase mb-1">Badges Earned</div>
+                    {% for b in badges %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle me-1 mb-1">{{ b.badge.name }}</span>
+                    {% empty %}<span class="text-muted small">No active badges yet.</span>{% endfor %}
+                </div>
+                <div>
+                    <div class="small fw-semibold text-muted text-uppercase mb-1">Achievements</div>
+                    {% for a in achievements %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle me-1 mb-1">{{ a.achievement.name }}</span>
+                    {% empty %}<span class="text-muted small">No active achievements yet.</span>{% endfor %}
+                </div>
             </div>
         </div>
     </div>
@@ -40,31 +68,46 @@
 {% else %}
 <div class="alert alert-warning">Your user account is not yet linked to an active Member profile.</div>
 {% endif %}
-<div class="card mb-3">
-    <div class="card-header bg-white fw-semibold d-flex justify-content-between">
-        <span>My Online Exams</span><a href="{% url 'exams:my_exams' %}" class="btn btn-sm btn-outline-primary">View All</a>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-pencil-square me-2 text-primary"></i>My Online Exams</span>
+                <a href="{% url 'exams:my_exams' %}" class="btn btn-sm btn-outline-secondary">All Exams</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for req in approved_exams %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="fw-medium">{{ req.exam.name }}</span>
+                        {% if req.result %}
+                            <span class="badge bg-{% if req.result.result_status == 'pass' %}success{% else %}danger{% endif %}">
+                                {{ req.result.marks_obtained }} ({{ req.result.grade }} &bull; {{ req.result.get_result_status_display }})
+                            </span>
+                        {% else %}
+                            <a href="{% url 'exams:take_online_exam' req.pk %}" class="btn btn-sm btn-teal">Take Exam</a>
+                        {% endif %}
+                    </li>
+                {% empty %}<li class="list-group-item text-muted small">No approved exams assigned yet.</li>{% endfor %}
+            </ul>
+        </div>
     </div>
-    <ul class="list-group list-group-flush">
-        {% for req in approved_exams %}
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span>{{ req.exam.name }}</span>
-                {% if req.result %}
-                    <span class="badge bg-{% if req.result.result_status == 'pass' %}success{% else %}danger{% endif %}">{{ req.result.marks_obtained }} ({{ req.result.get_result_status_display }})</span>
-                {% else %}
-                    <a href="{% url 'exams:take_online_exam' req.pk %}" class="btn btn-sm btn-success">Take Online Exam</a>
-                {% endif %}
-            </li>
-        {% empty %}<li class="list-group-item text-muted small">No approved exams yet.</li>{% endfor %}
-    </ul>
-</div>
-<div class="card">
-    <div class="card-header bg-white fw-semibold d-flex justify-content-between">
-        <span>My Open Support Tickets</span><a href="{% url 'communication:ticket_create' %}" class="btn btn-sm btn-primary">New Ticket</a>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-chat-left-text me-2 text-primary"></i>Support Tickets</span>
+                <a href="{% url 'communication:ticket_create' %}" class="btn btn-sm btn-primary">New Ticket</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for t in tickets %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{% url 'communication:ticket_detail' t.pk %}" class="text-decoration-none">{{ t.ticket_number }} &ndash; {{ t.subject }}</a>
+                        <span class="badge bg-light text-dark border">{{ t.get_status_display }}</span>
+                    </li>
+                {% empty %}<li class="list-group-item text-muted small">No open support tickets.</li>{% endfor %}
+            </ul>
+        </div>
     </div>
-    <ul class="list-group list-group-flush">
-        {% for t in tickets %}
-            <li class="list-group-item d-flex justify-content-between"><a href="{% url 'communication:ticket_detail' t.pk %}">{{ t.ticket_number }} - {{ t.subject }}</a><span class="badge bg-info text-dark">{{ t.get_status_display }}</span></li>
-        {% empty %}<li class="list-group-item text-muted small">No open tickets.</li>{% endfor %}
-    </ul>
 </div>
 {% endblock %}

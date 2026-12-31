@@ -8,6 +8,7 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import Storage
 from django.http import Http404, HttpResponse
+from gridfs.errors import NoFile
 from pymongo import MongoClient
 
 
@@ -31,7 +32,7 @@ class MongoGridFSStorage(Storage):
         try:
             stream = bucket.open_download_stream_by_name(norm)
             return ContentFile(stream.read(), name=norm)
-        except gridfs.errors.NoFile as exc:
+        except NoFile as exc:
             local_path = Path(settings.MEDIA_ROOT) / norm
             if local_path.is_file():
                 return ContentFile(local_path.read_bytes(), name=norm)
@@ -53,7 +54,7 @@ class MongoGridFSStorage(Storage):
     def exists(self, name):
         norm = self._normalize(name)
         bucket = _get_gridfs_bucket()
-        return bucket.find({'filename': norm}).limit(1).count() > 0 if hasattr(bucket.find({'filename': norm}).limit(1), 'count') else any(bucket.find({'filename': norm}).limit(1))
+        return any(True for _ in bucket.find({'filename': norm}).limit(1))
 
     def delete(self, name):
         norm = self._normalize(name)
@@ -85,7 +86,7 @@ def serve_media(request, path):
         data = stream.read()
         if stream.metadata:
             content_type = stream.metadata.get('content_type')
-    except gridfs.errors.NoFile:
+    except NoFile:
         local_path = Path(settings.MEDIA_ROOT) / norm
         if local_path.is_file():
             data = local_path.read_bytes()

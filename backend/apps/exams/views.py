@@ -68,7 +68,7 @@ def _handle_three_stage_review(request, obj, *, activate_on_approve=False, extra
             action = form.cleaned_data['action']
             remarks = form.cleaned_data['remarks']
             prev = obj.approval_status
-            with transaction.atomic():
+            with transaction.atomic():  # pyrefly: ignore[bad-context-manager]
                 if user.role == UserRole.LOCAL_ASSOC:
                     stage = 'local'
                     obj.approval_status = ApprovalStatus.PENDING_DISTRICT if action == 'approve' else ApprovalStatus.REJECTED
@@ -132,7 +132,7 @@ def exam_request_create(request):
         school_field='school_id',
     )
     if request.method == 'POST' and form.is_valid():
-        with transaction.atomic():
+        with transaction.atomic():  # pyrefly: ignore[bad-context-manager]
             req = form.save(commit=False)
             req.submitted_by = request.user
             req.approval_status = ApprovalStatus.PENDING_LOCAL
@@ -405,7 +405,7 @@ def take_online_exam(request, pk):
     if request.method == 'POST':
         total_marks = Decimal('0')
         max_possible = sum((q.marks for q in questions), Decimal('0'))
-        with transaction.atomic():
+        with transaction.atomic():  # pyrefly: ignore[bad-context-manager]
             for q in questions:
                 selected = request.POST.get(f'question_{q.pk}', '').strip().upper()
                 if selected not in ('A', 'B', 'C', 'D'):
